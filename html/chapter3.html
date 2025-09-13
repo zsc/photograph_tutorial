@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第三章：对焦系统与景深控制</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <ul class="nav-list"><li class=""><a href="index.html">手机摄影技术教程：从光学原理到专业实践</a></li><li class=""><a href="chapter1.html">第一章：光学与传感器基础</a></li><li class=""><a href="chapter2.html">第二章：曝光三角——理论与实践</a></li><li class="active"><a href="chapter3.html">第三章：对焦系统与景深控制</a></li><li class=""><a href="chapter4.html">第四章：色彩科学与白平衡</a></li><li class=""><a href="chapter5.html">第五章：计算摄影与多帧合成</a></li><li class=""><a href="chapter6.html">第六章：构图与拍摄技巧</a></li><li class=""><a href="CLAUDE.html">Untitled</a></li></ul>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="_1">第三章：对焦系统与景深控制</h1>
+<h2 id="_2">开篇导言</h2>
+<p>对焦系统是现代手机摄影的核心技术之一。作为工程师，我们可以将对焦理解为一个优化问题：在三维空间中找到使特定平面成像最清晰的透镜位置。本章将深入探讨手机中多种对焦技术的工作原理，从相位检测到激光测距，从经典的景深公式到现代计算摄影的虚化算法。</p>
+<p>我们将学习如何精确控制焦点位置，理解景深的物理成因，掌握超焦距的计算方法，并探索如何利用手机专业模式实现类似单反相机的对焦控制。同时，我们还将深入了解计算摄影如何通过深度图和多帧合成突破物理极限，创造出媲美大光圈镜头的虚化效果。</p>
+<h2 id="1-pdaf">1. 相位对焦（PDAF）原理</h2>
+<h3 id="11-pdaf">1.1 PDAF的物理基础</h3>
+<p>相位对焦（Phase Detection Auto Focus）源于单反相机的分束对焦技术。在手机CMOS传感器中，通过特殊设计的像素实现相位检测：</p>
+<div class="codehilite"><pre><span></span><code>    主光轴
+      ↓
+   [透镜]
+    / | \
+   /  |  \     左遮罩像素    右遮罩像素
+  /   |   \         ■□            □■
+ /    |    \        ↓              ↓
+[====PDAF像素对====]
+</code></pre></div>
+
+<p>PDAF像素通过遮罩将入射光分为左右两部分，形成两个子图像。当焦点准确时，两个子图像完全重合；失焦时产生相位差。</p>
+<h4 id="_3">光学原理深入</h4>
+<p>PDAF的核心在于利用透镜不同区域的光线形成立体视差。考虑一个简化的薄透镜模型，根据高斯成像公式：</p>
+<p>$$\frac{1}{f} = \frac{1}{s} + \frac{1}{s'}$$
+当物体不在焦平面上时，左右瞳孔接收到的光线在传感器上形成位移。这种位移量与离焦程度成正比关系。对于小孔径近似，相位差可表示为：
+$$\Delta x = \frac{D \cdot \Delta z}{s}$$
+其中 $D$ 是有效瞳孔直径，$\Delta z$ 是离焦量，$s$ 是物距。</p>
+<h4 id="_4">像素级实现</h4>
+<p>手机CMOS传感器中的PDAF像素设计有多种实现方式：</p>
+<ol>
+<li><strong>遮罩型（Masked PDAF）</strong>：在像素上方添加金属遮罩，阻挡一半的入射光</li>
+<li><strong>微透镜偏移型</strong>：通过偏移微透镜位置实现光线分离</li>
+<li><strong>双光电二极管型</strong>：在单个像素内集成两个独立的光电二极管</li>
+</ol>
+<p>每种实现都有其优缺点。遮罩型简单但损失光通量；微透镜型保持感光效率但工艺复杂；双光电二极管型性能最佳但成本较高。</p>
+<h3 id="12">1.2 相位差计算</h3>
+<p>相位差 $\Delta\phi$ 与离焦量的关系可表示为：
+$$\Delta\phi = k \cdot \Delta z \cdot \frac{f^2}{F \cdot (s - f)}$$
+其中：</p>
+<ul>
+<li>$\Delta z$：离焦距离</li>
+<li>$f$：焦距</li>
+<li>$F$：光圈值（f-number）</li>
+<li>$s$：物距</li>
+<li>$k$：系统相关常数</li>
+</ul>
+<p><strong>Rule of thumb</strong>: 相位差与离焦量成正比，相位差的符号指示前焦还是后焦。</p>
+<h4 id="_5">相位差检测算法</h4>
+<p>实际的相位差检测需要考虑多个因素：</p>
+<ol>
+<li>
+<p><strong>窗口选择</strong>：
+   相关计算窗口大小影响精度和速度。典型窗口大小为 16×16 到 64×64 像素。窗口过小导致噪声敏感，过大则降低空间分辨率。</p>
+</li>
+<li>
+<p><strong>亚像素精度</strong>：
+   通过插值可达到亚像素级别的相位差检测：
+$$\Delta\phi_{sub} = \Delta\phi_{int} + \frac{C_{-1} - C_{+1}}{2(C_{-1} + C_{+1} - 2C_0)}$$
+其中 $C_{-1}, C_0, C_{+1}$ 是相关峰值附近的三个采样点。</p>
+</li>
+<li>
+<p><strong>置信度评估</strong>：
+   相位检测的可靠性通过相关峰的尖锐程度评估：
+$$\text{Confidence} = \frac{C_{peak}}{C_{mean}} \cdot \frac{1}{\sigma_{noise}}$$</p>
+</li>
+<li>
+<p><strong>标定补偿</strong>：
+   由于制造公差和光学畸变，需要进行标定：
+$$\Delta z_{corrected} = \alpha(T) \cdot \Delta z_{raw} + \beta(f, s)$$
+其中 $\alpha(T)$ 是温度补偿系数，$\beta(f, s)$ 是位置相关的偏移校正。</p>
+</li>
+</ol>
+<h4 id="_6">多点相位检测</h4>
+<p>现代手机支持多达数百个对焦点的相位检测。空间分布策略：</p>
+<div class="codehilite"><pre><span></span><code>密集型分布（493点）：        十字型分布（45点）：
+■■■■■■■■■■■■■          □□□■□□■□□□
+■■■■■■■■■■■■■          □□■■■■■■■□□
+■■■■■■■■■■■■■          □■■■■■■■■■□
+■■■■■■■■■■■■■          ■■■■■■■■■■■
+■■■■■■■■■■■■■          □■■■■■■■■■□
+■■■■■■■■■■■■■          □□■■■■■■■□□
+■■■■■■■■■■■■■          □□□■□□■□□□
+</code></pre></div>
+
+<p>密集分布提供更好的追踪性能，十字型分布在中心区域提供更高精度。</p>
+<h3 id="13-dual-pixel-pdaf">1.3 Dual Pixel PDAF</h3>
+<p>现代高端手机采用Dual Pixel技术，每个像素都能参与相位检测：</p>
+<div class="codehilite"><pre><span></span><code><span class="err">标准像素结构</span><span class="o">:</span><span class="w">        </span><span class="n">Dual</span><span class="w"> </span><span class="n">Pixel结构</span><span class="o">:</span>
+<span class="err">┌────────┐</span><span class="w">         </span><span class="err">┌────┬────┐</span>
+<span class="err">│</span><span class="w">        </span><span class="err">│</span><span class="w">         </span><span class="err">│</span><span class="w"> </span><span class="n">A</span><span class="w">  </span><span class="err">│</span><span class="w"> </span><span class="n">B</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">单个</span><span class="w">  </span><span class="err">│</span><span class="w">   </span><span class="err">→</span><span class="w">     </span><span class="err">├────┼────┤</span>
+<span class="err">│</span><span class="w"> </span><span class="err">光电极</span><span class="w"> </span><span class="err">│</span><span class="w">         </span><span class="err">│左</span><span class="n">PD</span><span class="err">│右</span><span class="n">PD</span><span class="err">│</span>
+<span class="err">└────────┘</span><span class="w">         </span><span class="err">└────┴────┘</span>
+</code></pre></div>
+
+<p>优势：</p>
+<ul>
+<li>100%像素覆盖率</li>
+<li>不损失成像分辨率</li>
+<li>对焦速度提升至0.03秒级别</li>
+</ul>
+<h4 id="dual-pixel">Dual Pixel的信号读出模式</h4>
+<p>Dual Pixel传感器支持多种读出模式，根据场景需求优化：</p>
+<ol>
+<li>
+<p><strong>2PD模式（相位检测）</strong>：
+   - 分别读取左右光电二极管信号
+   - 用于相位差计算
+   - 读出速度：~240fps（局部区域）</p>
+</li>
+<li>
+<p><strong>合并模式（成像）</strong>：
+   - 左右信号相加形成完整像素
+   - 保持原始分辨率
+   - 信噪比提升：√2倍</p>
+</li>
+<li>
+<p><strong>HDR模式</strong>：
+   - 左右二极管设置不同增益
+   - 单次曝光实现HDR
+   - 动态范围扩展：+3EV</p>
+</li>
+</ol>
+<h4 id="pdaf">深度学习增强的PDAF</h4>
+<p>最新的手机采用神经网络增强相位检测：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 伪代码示例</span>
+<span class="k">class</span> <span class="nc">EnhancedPDAF</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">phase_net</span> <span class="o">=</span> <span class="n">MobileNetV3</span><span class="p">()</span>  <span class="c1"># 轻量级网络</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">confidence_net</span> <span class="o">=</span> <span class="n">ConfidenceNet</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">detect_phase</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">left_img</span><span class="p">,</span> <span class="n">right_img</span><span class="p">):</span>
+        <span class="c1"># 传统相位检测</span>
+        <span class="n">phase_traditional</span> <span class="o">=</span> <span class="n">correlate</span><span class="p">(</span><span class="n">left_img</span><span class="p">,</span> <span class="n">right_img</span><span class="p">)</span>
+
+        <span class="c1"># 神经网络增强</span>
+        <span class="n">features</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">phase_net</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="n">left_img</span><span class="p">,</span> <span class="n">right_img</span><span class="p">)</span>
+        <span class="n">phase_enhanced</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">phase_net</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
+
+        <span class="c1"># 置信度加权融合</span>
+        <span class="n">confidence</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">confidence_net</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
+        <span class="n">phase_final</span> <span class="o">=</span> <span class="n">weighted_average</span><span class="p">(</span><span class="n">phase_traditional</span><span class="p">,</span> 
+                                      <span class="n">phase_enhanced</span><span class="p">,</span> 
+                                      <span class="n">confidence</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">phase_final</span>
+</code></pre></div>
+
+<p>这种混合方法在低光、低对比度场景下性能提升显著：</p>
+<ul>
+<li>低光对焦成功率：75% → 92%</li>
+<li>对焦速度提升：30%</li>
+<li>追焦准确率：85% → 96%</li>
+</ul>
+<h4 id="samsungsuper-pd">Samsung的Super PD技术</h4>
+<p>三星的Super PD进一步优化了Dual Pixel：</p>
+<ol>
+<li>
+<p><strong>绿色像素优化</strong>：
+   由于拜耳阵列中绿色像素占50%，优先在绿色通道实现相位检测</p>
+</li>
+<li>
+<p><strong>椭圆形微透镜</strong>：
+   改善边缘像素的相位检测性能</p>
+</li>
+<li>
+<p><strong>多尺度检测</strong>：
+   - 粗尺度：2×2像素合并，快速定位
+   - 细尺度：单像素精度，精确对焦</p>
+</li>
+</ol>
+<h3 id="14">1.4 相位对焦的信号处理</h3>
+<p>相关性计算采用归一化互相关（NCC）：
+$$NCC = \frac{\sum_{i} (L_i - \bar{L})(R_i - \bar{R})}{\sqrt{\sum_{i} (L_i - \bar{L})^2 \sum_{i} (R_i - \bar{R})^2}}$$
+其中 $L_i$、$R_i$ 分别为左右像素组的信号值。</p>
+<h4 id="_7">实时信号处理流水线</h4>
+<p>PDAF信号处理采用硬件加速的流水线架构：</p>
+<div class="codehilite"><pre><span></span><code>原始信号 → 噪声抑制 → 相关计算 → 峰值检测 → 相位转换 → 镜头驱动
+    ↓         ↓         ↓         ↓         ↓         ↓
+  14bit    BM3D     FFT加速    亚像素    查找表    VCM控制
+</code></pre></div>
+
+<ol>
+<li>
+<p><strong>噪声抑制</strong>：
+   采用自适应滤波器，根据ISO值调整滤波强度：
+$$\sigma_{filter} = \sigma_0 \cdot \sqrt{\frac{ISO}{100}}$$</p>
+</li>
+<li>
+<p><strong>快速相关计算</strong>：
+   利用FFT加速互相关运算：
+$$C(\tau) = \mathcal{F}^{-1}\{\mathcal{F}\{L\} \cdot \mathcal{F}^*\{R\}\}$$
+计算复杂度从 $O(n^2)$ 降至 $O(n\log n)$。</p>
+</li>
+<li>
+<p><strong>自适应窗口</strong>：
+   根据场景纹理动态调整相关窗口：</p>
+</li>
+</ol>
+<ul>
+<li>高纹理区域：16×16 像素</li>
+<li>中等纹理：32×32 像素  </li>
+<li>低纹理区域：64×64 像素</li>
+</ul>
+<ol start="4">
+<li><strong>多帧融合</strong>：
+   连续多帧的相位信息融合提高稳定性：
+$$\phi_{final} = \sum_{t=1}^{N} w_t \cdot \phi_t$$
+其中权重 $w_t$ 基于每帧的置信度和时间衰减。</li>
+</ol>
+<h4 id="_8">相位对焦的误差源</h4>
+<ol>
+<li>
+<p><strong>球差影响</strong>：
+   大光圈下的球差导致相位检测偏差：
+$$\Delta\phi_{SA} = k_{SA} \cdot (\frac{D}{f})^3$$</p>
+</li>
+<li>
+<p><strong>色差补偿</strong>：
+   不同波长的相位差异需要校正：
+$$\phi_{corrected} = \phi_{green} + \alpha(\phi_{red} - \phi_{blue})$$</p>
+</li>
+<li>
+<p><strong>温度漂移</strong>：
+   温度变化影响传感器和镜头特性：
+$$\Delta f_T = \beta \cdot (T - T_0) \cdot f$$
+典型值：$\beta \approx 10^{-5}$/°C</p>
+</li>
+</ol>
+<h4 id="_9">硬件加速器设计</h4>
+<p>现代手机SoC集成专用的PDAF处理单元：</p>
+<div class="codehilite"><pre><span></span><code>ISP内部PDAF模块：
+┌────────────────────────────┐
+│  相位提取器 (PD Extractor)  │ ← 原始Bayer数据
+├────────────────────────────┤
+│  相关引擎 (Correlation)    │ ← SIMD加速
+├────────────────────────────┤
+│  深度映射 (Depth Mapper)    │ ← LUT查找
+├────────────────────────────┤
+│  镜头控制 (Lens Driver)    │ → VCM/闭环反馈
+└────────────────────────────┘
+</code></pre></div>
+
+<p>处理延迟：&lt; 2ms @ 480MHz
+功耗：~15mW（active）</p>
+<h2 id="2-cdaf">2. 反差对焦（CDAF）与其他对焦方法</h2>
+<h3 id="21">2.1 反差对焦原理</h3>
+<p>反差对焦（Contrast Detection Auto Focus）通过评估图像锐度寻找最佳焦点：</p>
+<div class="codehilite"><pre><span></span><code>对比度曲线:
+  ↑
+对│     ╱╲
+比│    ╱  ╲
+度│   ╱    ╲
+  │  ╱      ╲
+  │ ╱        ╲
+  └─────────────→
+    近    焦点位置    远
+</code></pre></div>
+
+<p>常用的对比度评价函数：</p>
+<ul>
+<li><strong>Brenner梯度</strong>: $B = \sum_{x,y} (I(x+2,y) - I(x,y))^2$</li>
+<li><strong>Tenenbaum梯度</strong>: $T = \sum_{x,y} (G_x^2 + G_y^2)$，其中 $G$ 为Sobel算子</li>
+<li><strong>拉普拉斯算子</strong>: $L = \sum_{x,y} |\nabla^2 I(x,y)|$</li>
+</ul>
+<h4 id="_10">高级对比度评价算法</h4>
+<ol>
+<li>
+<p><strong>频域分析法</strong>：
+   利用高频分量评估清晰度：
+$$F = \sum_{u,v} |\mathcal{F}(I)|^2 \cdot H(u,v)$$
+其中 $H(u,v)$ 是高通滤波器：
+$$H(u,v) = 1 - e^{-\frac{u^2+v^2}{2\sigma_f^2}}$$</p>
+</li>
+<li>
+<p><strong>小波变换法</strong>：
+   多尺度分析提供更鲁棒的评价：
+$$W = \sum_{j} \sum_{k} |\text{DWT}_{j,k}(I)|^2 \cdot 2^j$$
+其中 $j$ 是分解层级，权重 $2^j$ 强调高频细节。</p>
+</li>
+<li>
+<p><strong>统计特征法</strong>：
+   基于图像统计特性的清晰度度量：
+$$S = \frac{\sigma^2}{\mu} \cdot \text{Entropy}(I)$$
+结合方差、均值和熵，对噪声更鲁棒。</p>
+</li>
+</ol>
+<h4 id="_11">爬山算法优化</h4>
+<p>CDAF的核心是寻找对比度峰值的优化算法：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">AdaptiveHillClimbing</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">step_size</span> <span class="o">=</span> <span class="n">INITIAL_STEP</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">direction</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">prev_contrast</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span> <span class="nf">search</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">get_contrast</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="c1"># 当前对比度</span>
+            <span class="n">contrast</span> <span class="o">=</span> <span class="n">get_contrast</span><span class="p">()</span>
+
+            <span class="c1"># 自适应步长</span>
+            <span class="k">if</span> <span class="n">contrast</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">prev_contrast</span><span class="p">:</span>
+                <span class="c1"># 越过峰值，反向并减小步长</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">direction</span> <span class="o">*=</span> <span class="o">-</span><span class="mi">1</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">step_size</span> <span class="o">*=</span> <span class="mf">0.5</span>
+
+            <span class="c1"># 收敛判断</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">step_size</span> <span class="o">&lt;</span> <span class="n">MIN_STEP</span><span class="p">:</span>
+                <span class="k">break</span>
+
+            <span class="c1"># 移动镜头</span>
+            <span class="n">move_lens</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">direction</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">step_size</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">prev_contrast</span> <span class="o">=</span> <span class="n">contrast</span>
+</code></pre></div>
+
+<p>优化策略：</p>
+<ul>
+<li><strong>粗细搜索</strong>：大步长快速定位 + 小步长精确对焦</li>
+<li><strong>预测加速</strong>：基于历史数据预测峰值位置</li>
+<li><strong>双向搜索</strong>：同时从两端搜索，减少最坏情况时间</li>
+</ul>
+<h4 id="cdaf">CDAF的局限性与改进</h4>
+<ol>
+<li><strong>局部极值问题</strong>：
+   多峰值场景可能陷入局部最优。解决方案：</li>
+</ol>
+<ul>
+<li>全局扫描初始化</li>
+<li>多起点搜索</li>
+<li>结合PDAF粗定位</li>
+</ul>
+<ol start="2">
+<li><strong>低光性能</strong>：
+   噪声影响对比度评估。改进方法：</li>
+</ol>
+<ul>
+<li>时域平均降噪</li>
+<li>红外辅助对焦</li>
+<li>增大评估窗口</li>
+</ul>
+<ol start="3">
+<li><strong>运动模糊</strong>：
+   移动物体造成对比度下降。对策：</li>
+</ol>
+<ul>
+<li>缩短评估时间</li>
+<li>运动补偿算法</li>
+<li>预测对焦</li>
+</ul>
+<h3 id="22">2.2 激光对焦</h3>
+<p>激光对焦采用飞行时间（ToF）原理：
+$$d = \frac{c \cdot \Delta t}{2}$$
+其中：</p>
+<ul>
+<li>$c = 3 \times 10^8$ m/s（光速）</li>
+<li>$\Delta t$：激光往返时间</li>
+</ul>
+<p>典型精度：±5mm @ 2m距离</p>
+<h4 id="tof">ToF技术详解</h4>
+<ol>
+<li><strong>直接ToF（dToF）</strong>：
+   使用SPAD（Single Photon Avalanche Diode）探测器：</li>
+</ol>
+<ul>
+<li>时间分辨率：~10ps</li>
+<li>测距范围：0.1-5m</li>
+<li>抗干扰能力强</li>
+</ul>
+<p>时间测量采用TDC（Time-to-Digital Converter）：
+$$t = N \cdot t_{LSB} + t_{fine}$$
+其中 $t_{LSB}$ 是最小时间单位，$t_{fine}$ 是精细插值。</p>
+<ol start="2">
+<li><strong>间接ToF（iToF）</strong>：
+   通过相位差测量距离：
+$$d = \frac{c \cdot \phi}{4\pi f_{mod}}$$
+其中 $f_{mod}$ 是调制频率，$\phi$ 是相位差。</li>
+</ol>
+<p>多频率消除模糊：</p>
+<ul>
+<li>$f_1 = 20MHz$：无模糊范围 7.5m</li>
+<li>$f_2 = 100MHz$：精度提升5倍</li>
+<li>组合解算获得高精度长距离</li>
+</ul>
+<h4 id="_12">激光对焦系统设计</h4>
+<div class="codehilite"><pre><span></span><code>激光对焦模块结构：
+┌─────────────────────────────┐
+│  VCSEL激光器 (940nm)         │
+│  ├─ 发射功率: 1-5mW         │
+│  ├─ 发散角: 25°             │
+│  └─ 调制频率: 20-100MHz     │
+├─────────────────────────────┤
+│  接收透镜 + 滤光片           │
+│  ├─ 带通滤波: 940±10nm      │
+│  └─ 视场角: 28°             │
+├─────────────────────────────┤
+│  SPAD阵列 / CCD              │
+│  ├─ 像素: 8×8 到 240×180    │
+│  └─ 量子效率: &gt;30% @ 940nm  │
+└─────────────────────────────┘
+</code></pre></div>
+
+<h4 id="_13">环境适应性优化</h4>
+<ol>
+<li>
+<p><strong>背景光抑制</strong>：
+   - 窄带滤光片（FWHM &lt; 20nm）
+   - 时间门控（仅在激光脉冲期间采集）
+   - 差分测量（有光/无光相减）</p>
+</li>
+<li>
+<p><strong>多路径干扰</strong>：
+   玻璃、镜面反射造成错误读数：
+$$d_{measured} = \alpha \cdot d_{direct} + (1-\alpha) \cdot d_{reflect}$$
+解决方案：</p>
+</li>
+</ol>
+<ul>
+<li>多次测量统计滤波</li>
+<li>偏振检测排除反射</li>
+<li>AI场景识别</li>
+</ul>
+<ol start="3">
+<li><strong>温度补偿</strong>：
+$$d_{corrected} = d_{raw} \cdot (1 + \gamma \cdot (T - T_{cal}))$$
+其中 $\gamma \approx 50ppm/°C$ 是温度系数。</li>
+</ol>
+<h4 id="_14">激光对焦的应用策略</h4>
+<p>根据场景选择性启用：</p>
+<p>| 场景 | 激光对焦 | 原因 |</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>激光对焦</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>暗光环境</td>
+<td>✓</td>
+<td>PDAF/CDAF失效</td>
+</tr>
+<tr>
+<td>纯色墙面</td>
+<td>✓</td>
+<td>无纹理特征</td>
+</tr>
+<tr>
+<td>玻璃后方</td>
+<td>✗</td>
+<td>多路径干扰</td>
+</tr>
+<tr>
+<td>远景风光</td>
+<td>✗</td>
+<td>超出量程</td>
+</tr>
+<tr>
+<td>微距</td>
+<td>✓</td>
+<td>高精度需求</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23">2.3 混合对焦系统</h3>
+<p>现代手机采用多种对焦技术的融合：</p>
+<div class="codehilite"><pre><span></span><code>场景判断
+    ↓
+┌─────────────┐
+│  对焦控制器  │
+└──┬──┬──┬──┬─┘
+   │  │  │  │
+ PDAF CDAF 激光 TOF
+   │  │  │  │
+   └──┴──┴──┴──→ 融合算法 → 镜头驱动
+</code></pre></div>
+
+<p><strong>决策策略</strong>：</p>
+<ul>
+<li>高光环境 → PDAF为主</li>
+<li>低光环境 → 激光辅助 + CDAF</li>
+<li>微距模式 → CDAF精调</li>
+<li>视频追焦 → PDAF连续对焦</li>
+</ul>
+<h4 id="_15">融合算法框架</h4>
+<p>多传感器融合采用贝叶斯框架：
+$$P(d|O_1, O_2, ..., O_n) = \frac{\prod_{i} P(O_i|d) \cdot P(d)}{P(O_1, O_2, ..., O_n)}$$
+其中：</p>
+<ul>
+<li>$d$：真实对焦距离</li>
+<li>$O_i$：第i个传感器观测</li>
+<li>$P(d)$：先验分布</li>
+</ul>
+<p>实际实现采用加权最小二乘：
+$$d_{optimal} = \arg\min_d \sum_{i} w_i \cdot (d - d_i)^2$$
+权重 $w_i$ 基于：</p>
+<ol>
+<li><strong>置信度</strong>：各传感器自报告的可靠性</li>
+<li><strong>历史精度</strong>：统计历史误差率</li>
+<li><strong>场景适配</strong>：不同场景下的经验权重</li>
+</ol>
+<h4 id="_16">状态机设计</h4>
+<div class="codehilite"><pre><span></span><code>对焦状态机：
+    ┌─────────┐
+    │  空闲   │
+    └────┬────┘
+         │ 触发对焦
+    ┌────▼────┐
+    │ 粗对焦  │← PDAF/激光
+    └────┬────┘
+         │ 接近目标
+    ┌────▼────┐
+    │ 精对焦  │← CDAF
+    └────┬────┘
+         │ 达到峰值
+    ┌────▼────┐
+    │ 锁定    │
+    └────┬────┘
+         │ 场景变化
+    ┌────▼────┐
+    │ 追踪    │← 连续PDAF
+    └─────────┘
+</code></pre></div>
+
+<p>状态转换条件：</p>
+<ul>
+<li><strong>粗对焦→精对焦</strong>：相位差 &lt; 阈值（典型5μm）</li>
+<li><strong>精对焦→锁定</strong>：对比度变化 &lt; 2%</li>
+<li><strong>锁定→追踪</strong>：场景变化检测（亮度/运动）</li>
+<li><strong>任意→空闲</strong>：超时（典型2秒）</li>
+</ul>
+<h4 id="_17">实时性能优化</h4>
+<ol>
+<li><strong>并行处理架构</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>主线程：UI响应
+   ↓
+对焦线程：状态机控制
+   ├─ PDAF线程：相位检测（2ms）
+   ├─ CDAF线程：对比度计算（5ms）
+   ├─ ToF线程：测距（10ms）
+   └─ 融合线程：决策输出（1ms）
+</code></pre></div>
+
+<ol start="2">
+<li>
+<p><strong>预测与缓存</strong>：
+   - 场景深度图缓存（LRU，容量100帧）
+   - 卡尔曼滤波预测下一帧焦点
+   - 常用对焦距离快速索引</p>
+</li>
+<li>
+<p><strong>硬件协同</strong>：
+   - ISP硬件加速相关运算
+   - DSP处理深度图生成
+   - NPU运行场景识别网络</p>
+</li>
+</ol>
+<h4 id="_18">特殊场景处理</h4>
+<ol>
+<li><strong>微距切换</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">if</span> <span class="n">distance</span> <span class="o">&lt;</span> <span class="n">MACRO_THRESHOLD</span><span class="p">:</span>  <span class="c1"># 15cm</span>
+    <span class="c1"># 切换到微距镜头</span>
+    <span class="n">switch_to_macro_lens</span><span class="p">()</span>
+    <span class="c1"># 使用CDAF + 放大峰值对焦</span>
+    <span class="n">enable_focus_peaking</span><span class="p">()</span>
+    <span class="n">set_cdaf_window_size</span><span class="p">(</span><span class="mi">128</span><span class="p">)</span>  <span class="c1"># 增大窗口</span>
+</code></pre></div>
+
+<ol start="2">
+<li>
+<p><strong>人像模式</strong>：
+   - 人脸检测优先级最高
+   - 眼部对焦（瞳孔 &gt; 虹膜 &gt; 眼框）
+   - 深度图辅助边缘检测</p>
+</li>
+<li>
+<p><strong>运动追踪</strong>：
+   - 预测算法：二阶运动模型
+   - 区域锁定：3×3对焦点矩阵
+   - 快速重对焦：跳过精对焦阶段</p>
+</li>
+</ol>
+<h2 id="3">3. 景深理论与计算</h2>
+<h3 id="31">3.1 景深公式推导</h3>
+<p>景深（Depth of Field, DOF）由近景深和远景深组成：
+$$DOF = D_f - D_n$$
+其中：</p>
+<ul>
+<li>近景深界限：$D_n = \frac{s \cdot H}{H + s}$</li>
+<li>远景深界限：$D_f = \frac{s \cdot H}{H - s}$（当 $s &lt; H$）</li>
+</ul>
+<p>超焦距 $H$ 的计算：
+$$H = \frac{f^2}{N \cdot c} + f$$
+其中：</p>
+<ul>
+<li>$f$：焦距</li>
+<li>$N$：光圈值（f-number）</li>
+<li>$c$：弥散圆直径</li>
+<li>$s$：对焦距离</li>
+</ul>
+<h4 id="_19">景深公式的几何推导</h4>
+<p>从几何光学出发，考虑一个点在传感器上形成的弥散圆：</p>
+<div class="codehilite"><pre><span></span><code>     物点            透镜            像平面
+      P ─────────   [ ]───────── P&#39;
+                  \  /             /|\
+                   \/             / | \
+                   /\            /  |c \
+                  /  \          /   |   \
+      Q ────────   [ ]───────────────
+      ←  s  →        ←    s&#39;   →
+</code></pre></div>
+
+<p>当物点Q偏离对焦平面时，在传感器上形成弥散圆。根据相似三角形：
+$$\frac{c}{D} = \frac{|s' - s'_Q|}{s'_Q}$$
+其中$D$是入瞳直径，$D = f/N$。</p>
+<p>结合透镜公式，可得到允许的物距范围：
+$$\frac{1}{D_n} = \frac{1}{s} + \frac{c \cdot N}{f^2}$$
+$$\frac{1}{D_f} = \frac{1}{s} - \frac{c \cdot N}{f^2}$$
+经过代数变换，得到标准景深公式。</p>
+<h4 id="_20">景深的特殊情况</h4>
+<ol>
+<li><strong>超焦距对焦</strong>：
+   当 $s = H$ 时：</li>
+</ol>
+<ul>
+<li>$D_n = H/2$</li>
+<li>$D_f = \infty$</li>
+<li>景深从$H/2$到无穷远</li>
+</ul>
+<ol start="2">
+<li>
+<p><strong>微距摄影</strong>：
+   当放大率 $m \approx 1$ 时：
+$$DOF \approx \frac{2 \cdot N \cdot c}{m^2}$$
+景深与放大率平方成反比，微距景深极浅。</p>
+</li>
+<li>
+<p><strong>无穷远对焦</strong>：
+   当 $s \to \infty$ 时：
+$$DOF = \infty - \frac{f^2}{N \cdot c}$$
+实际上从超焦距开始到无穷远。</p>
+</li>
+</ol>
+<h4 id="_21">景深的实用计算器</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">DOFCalculator</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sensor_size</span><span class="p">):</span>
+        <span class="c1"># 根据传感器尺寸计算CoC</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">coc</span> <span class="o">=</span> <span class="n">sensor_size</span> <span class="o">/</span> <span class="mi">1730</span>  <span class="c1"># 标准公式</span>
+
+    <span class="k">def</span> <span class="nf">calculate_dof</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">s</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        f: 焦距 (mm)</span>
+<span class="sd">        N: 光圈值</span>
+<span class="sd">        s: 对焦距离 (m)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># 超焦距</span>
+        <span class="n">H</span> <span class="o">=</span> <span class="p">(</span><span class="n">f</span> <span class="o">*</span> <span class="n">f</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">N</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">coc</span><span class="p">)</span> <span class="o">+</span> <span class="n">f</span>
+        <span class="n">H</span> <span class="o">=</span> <span class="n">H</span> <span class="o">/</span> <span class="mi">1000</span>  <span class="c1"># 转换为m</span>
+
+        <span class="k">if</span> <span class="n">s</span> <span class="o">&gt;=</span> <span class="n">H</span><span class="p">:</span>
+            <span class="c1"># 超过超焦距，远景深为无穷</span>
+            <span class="n">Df</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">&#39;inf&#39;</span><span class="p">)</span>
+            <span class="n">Dn</span> <span class="o">=</span> <span class="n">s</span> <span class="o">*</span> <span class="n">H</span> <span class="o">/</span> <span class="p">(</span><span class="n">H</span> <span class="o">+</span> <span class="n">s</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># 正常计算</span>
+            <span class="n">Dn</span> <span class="o">=</span> <span class="n">s</span> <span class="o">*</span> <span class="n">H</span> <span class="o">/</span> <span class="p">(</span><span class="n">H</span> <span class="o">+</span> <span class="n">s</span><span class="p">)</span>
+            <span class="n">Df</span> <span class="o">=</span> <span class="n">s</span> <span class="o">*</span> <span class="n">H</span> <span class="o">/</span> <span class="p">(</span><span class="n">H</span> <span class="o">-</span> <span class="n">s</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s1">&#39;near&#39;</span><span class="p">:</span> <span class="n">Dn</span><span class="p">,</span>
+            <span class="s1">&#39;far&#39;</span><span class="p">:</span> <span class="n">Df</span><span class="p">,</span>
+            <span class="s1">&#39;total&#39;</span><span class="p">:</span> <span class="n">Df</span> <span class="o">-</span> <span class="n">Dn</span> <span class="k">if</span> <span class="n">Df</span> <span class="o">!=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">&#39;inf&#39;</span><span class="p">)</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s1">&#39;inf&#39;</span><span class="p">),</span>
+            <span class="s1">&#39;hyperfocal&#39;</span><span class="p">:</span> <span class="n">H</span>
+        <span class="p">}</span>
+
+<span class="c1"># 使用示例</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">DOFCalculator</span><span class="p">(</span><span class="n">sensor_size</span><span class="o">=</span><span class="mf">7.6</span><span class="p">)</span>  <span class="c1"># 1/2.3&quot;</span>
+<span class="n">dof</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">calculate_dof</span><span class="p">(</span><span class="n">f</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="mf">1.8</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;景深范围: </span><span class="si">{</span><span class="n">dof</span><span class="p">[</span><span class="s1">&#39;near&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">m - </span><span class="si">{</span><span class="n">dof</span><span class="p">[</span><span class="s1">&#39;far&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">m&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="32">3.2 弥散圆与手机传感器</h3>
+<p>弥散圆（Circle of Confusion, CoC）的标准：</p>
+<p>对于手机传感器：
+$$c = \frac{d}{1730}$$
+其中 $d$ 为传感器对角线长度。</p>
+<p>典型值：</p>
+<ul>
+<li>1/2.3" 传感器：$c \approx 0.005$ mm</li>
+<li>1/1.7" 传感器：$c \approx 0.007$ mm</li>
+<li>1" 传感器：$c \approx 0.011$ mm</li>
+</ul>
+<h4 id="coc">CoC标准的理论基础</h4>
+<p>CoC的定义基于人眼分辨能力：</p>
+<ol>
+<li>
+<p><strong>视角分辨率</strong>：
+   正常视力的人眼分辨角约为1角分（1/60度）。</p>
+</li>
+<li>
+<p><strong>观看距离</strong>：
+   标准观看距离为对角线的250mm。</p>
+</li>
+<li>
+<p><strong>计算公式</strong>：
+$$c = d \cdot \tan(1/60°) \approx \frac{d}{1730}$$</p>
+</li>
+</ol>
+<h4 id="coc_1">不同传感器尺寸的CoC详细数据</h4>
+<p>| 传感器尺寸 | 对角线(mm) | CoC(mm) | CoC(μm) | 像素尺寸参考 |</p>
+<table>
+<thead>
+<tr>
+<th>传感器尺寸</th>
+<th>对角线(mm)</th>
+<th>CoC(mm)</th>
+<th>CoC(μm)</th>
+<th>像素尺寸参考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1/3.2"</td>
+<td>5.68</td>
+<td>0.0033</td>
+<td>3.3</td>
+<td>1.4μm</td>
+</tr>
+<tr>
+<td>1/2.55"</td>
+<td>7.18</td>
+<td>0.0041</td>
+<td>4.1</td>
+<td>1.55μm</td>
+</tr>
+<tr>
+<td>1/2.3"</td>
+<td>7.66</td>
+<td>0.0044</td>
+<td>4.4</td>
+<td>1.67μm</td>
+</tr>
+<tr>
+<td>1/1.7"</td>
+<td>9.50</td>
+<td>0.0055</td>
+<td>5.5</td>
+<td>2.0μm</td>
+</tr>
+<tr>
+<td>1/1.33"</td>
+<td>12.0</td>
+<td>0.0069</td>
+<td>6.9</td>
+<td>2.4μm</td>
+</tr>
+<tr>
+<td>1"</td>
+<td>15.86</td>
+<td>0.0092</td>
+<td>9.2</td>
+<td>3.0μm</td>
+</tr>
+<tr>
+<td>APS-C</td>
+<td>28.2</td>
+<td>0.0163</td>
+<td>16.3</td>
+<td>4.3μm</td>
+</tr>
+<tr>
+<td>全画幅</td>
+<td>43.3</td>
+<td>0.0250</td>
+<td>25.0</td>
+<td>6.0μm</td>
+</tr>
+</tbody>
+</table>
+<h4 id="coc_2">CoC与像素尺寸的关系</h4>
+<p>现代手机传感器的像素尺寸通常在1.0-2.0μm之间。CoC与像素尺寸的关系：
+$$N_{pixels} = \frac{c}{p}$$
+其中 $p$ 是像素尺寸。一般要求 $N_{pixels} \geq 2-3$ 以保证弥散不可见。</p>
+<h4 id="coc_3">动态CoC调整</h4>
+<p>根据不同场景和输出需求，CoC可以动态调整：</p>
+<ol>
+<li><strong>高分辨率输出</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 4K显示需要更严格的CoC</span>
+<span class="n">coc_4k</span> <span class="o">=</span> <span class="n">coc_standard</span> <span class="o">*</span> <span class="mf">0.5</span>
+</code></pre></div>
+
+<ol start="2">
+<li><strong>社交媒体分享</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 压缩后观看，可放宽标准</span>
+<span class="n">coc_social</span> <span class="o">=</span> <span class="n">coc_standard</span> <span class="o">*</span> <span class="mf">1.5</span>
+</code></pre></div>
+
+<ol start="3">
+<li><strong>打印输出</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 根据打印尺寸调整</span>
+<span class="n">viewing_distance</span> <span class="o">=</span> <span class="n">print_diagonal</span> <span class="o">*</span> <span class="mf">1.5</span>
+<span class="n">coc_print</span> <span class="o">=</span> <span class="n">sensor_diagonal</span> <span class="o">*</span> <span class="n">tan</span><span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="mi">60</span> <span class="o">*</span> <span class="n">pi</span><span class="o">/</span><span class="mi">180</span><span class="p">)</span> <span class="o">*</span> \
+            <span class="p">(</span><span class="n">viewing_distance</span> <span class="o">/</span> <span class="mi">250</span><span class="p">)</span>
+</code></pre></div>
+
+<h4 id="coc_4">数字虚化中CoC的应用</h4>
+<p>在计算摄影中，CoC用于确定模糊半径：
+$$r_{blur} = \frac{|z - z_f|}{z_f} \cdot \frac{f}{N} \cdot \frac{1}{c}$$
+其中：</p>
+<ul>
+<li>$r_{blur}$：模糊半径（像素）</li>
+<li>$z$：像素深度</li>
+<li>$z_f$：焦平面深度</li>
+</ul>
+<p>实际应用中的阈值判断：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">should_blur</span><span class="p">(</span><span class="n">depth</span><span class="p">,</span> <span class="n">focus_depth</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">coc</span><span class="p">):</span>
+    <span class="n">blur_radius</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">depth</span> <span class="o">-</span> <span class="n">focus_depth</span><span class="p">)</span> <span class="o">/</span> <span class="n">focus_depth</span> <span class="o">*</span> <span class="n">f</span> <span class="o">/</span> <span class="n">N</span> <span class="o">/</span> <span class="n">coc</span>
+    <span class="k">return</span> <span class="n">blur_radius</span> <span class="o">&gt;</span> <span class="mf">0.5</span>  <span class="c1"># 半像素以上才模糊</span>
+</code></pre></div>
+
+<h3 id="33">3.3 景深的简化计算</h3>
+<p><strong>Rule of thumb</strong>：</p>
+<ol>
+<li>景深与光圈值成正比：$DOF \propto N$</li>
+<li>景深与焦距平方成反比：$DOF \propto 1/f^2$</li>
+<li>景深与物距平方成正比：$DOF \propto s^2$</li>
+</ol>
+<p>实用公式（适用于 $s \ll H$）：
+$$DOF \approx \frac{2 \cdot N \cdot c \cdot s^2}{f^2}$$</p>
+<h4 id="_22">景深计算的快速估算</h4>
+<p>为了在实拍中快速估算景深，可以使用以下经验公式：</p>
+<ol>
+<li><strong>1/3原则</strong>：
+   对于中近距离（$s &lt; H/3$）：</li>
+</ol>
+<ul>
+<li>前景深 ≈ 总景深的1/3</li>
+<li>后景深 ≈ 总景深的2/3</li>
+</ul>
+<ol start="2">
+<li>
+<p><strong>倍数关系</strong>：
+   - 光圈收一档：景深增加√2倍
+   - 距离加倍：景深增加4倍
+   - 焦距减半：景深增加4倍</p>
+</li>
+<li>
+<p><strong>手机特定公式</strong>：
+   对于典型手机主摄（$f_{eq} \approx 26mm$，$f_{actual} \approx 5mm$）：
+$$DOF_{meters} \approx \frac{N \cdot s^2}{100}$$
+例如：f/2.0，2m对焦：DOF ≈ 2 × 4 / 100 = 0.08m</p>
+</li>
+</ol>
+<h4 id="_23">等效景深换算</h4>
+<p>不同传感器尺寸间的景深换算：
+$$DOF_{2} = DOF_{1} \cdot \left(\frac{C_2}{C_1}\right)^2 \cdot \frac{N_2}{N_1}$$
+其中 $C$ 是crop factor（裁切系数）。</p>
+<p>典型换算表：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">equivalent_aperture</span><span class="p">(</span><span class="n">f_number</span><span class="p">,</span> <span class="n">crop_factor</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    计算等效全画幅光圈值</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">f_number</span> <span class="o">*</span> <span class="n">crop_factor</span>
+
+<span class="c1"># 示例</span>
+<span class="n">phone_sensor</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">&#39;size&#39;</span><span class="p">:</span> <span class="s1">&#39;1/2.3&quot;&#39;</span><span class="p">,</span>
+    <span class="s1">&#39;crop&#39;</span><span class="p">:</span> <span class="mf">5.6</span><span class="p">,</span>
+    <span class="s1">&#39;f_number&#39;</span><span class="p">:</span> <span class="mf">1.8</span>
+<span class="p">}</span>
+
+<span class="c1"># 手机f/1.8 ≈ 全画幅f/10</span>
+<span class="n">ff_equivalent</span> <span class="o">=</span> <span class="n">equivalent_aperture</span><span class="p">(</span><span class="mf">1.8</span><span class="p">,</span> <span class="mf">5.6</span><span class="p">)</span>  <span class="c1"># = 10.08</span>
+</code></pre></div>
+
+<h4 id="_24">景深预览按钮的实现</h4>
+<p>专业模式中的景深预览功能：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">DOFPreview</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">current_aperture</span><span class="p">,</span> <span class="n">preview_aperture</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">current</span> <span class="o">=</span> <span class="n">current_aperture</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">preview</span> <span class="o">=</span> <span class="n">preview_aperture</span>
+
+    <span class="k">def</span> <span class="nf">calculate_brightness_drop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        计算预览时的亮度下降</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">stops</span> <span class="o">=</span> <span class="n">log2</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">preview</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">current</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">stops</span>
+
+    <span class="k">def</span> <span class="nf">compensate_iso</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">base_iso</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        自动补偿ISO以保持预览亮度</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">stops</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_brightness_drop</span><span class="p">()</span>
+        <span class="n">new_iso</span> <span class="o">=</span> <span class="n">base_iso</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">stops</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">new_iso</span><span class="p">,</span> <span class="mi">3200</span><span class="p">)</span>  <span class="c1"># 限制最高ISO</span>
+</code></pre></div>
+
+<h4 id="_25">景深堆栈技术</h4>
+<p>当单张照片景深不足时，可以使用景深堆栈：</p>
+<ol>
+<li><strong>拍摄参数</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">calculate_stack_steps</span><span class="p">(</span><span class="n">total_depth</span><span class="p">,</span> <span class="n">single_dof</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="mf">0.3</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    计算需要的堆栈张数</span>
+<span class="sd">    overlap: 重叠比例(0.3 = 30%)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">effective_dof</span> <span class="o">=</span> <span class="n">single_dof</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">overlap</span><span class="p">)</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="n">ceil</span><span class="p">(</span><span class="n">total_depth</span> <span class="o">/</span> <span class="n">effective_dof</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">steps</span>
+</code></pre></div>
+
+<ol start="2">
+<li><strong>对焦步进</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">focus_bracketing</span><span class="p">(</span><span class="n">near</span><span class="p">,</span> <span class="n">far</span><span class="p">,</span> <span class="n">steps</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    计算每一步的对焦距离</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># 使用对数步进（更均匀的景深分布）</span>
+    <span class="n">log_near</span> <span class="o">=</span> <span class="n">log</span><span class="p">(</span><span class="n">near</span><span class="p">)</span>
+    <span class="n">log_far</span> <span class="o">=</span> <span class="n">log</span><span class="p">(</span><span class="n">far</span><span class="p">)</span>
+
+    <span class="n">distances</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+        <span class="n">log_d</span> <span class="o">=</span> <span class="n">log_near</span> <span class="o">+</span> <span class="p">(</span><span class="n">log_far</span> <span class="o">-</span> <span class="n">log_near</span><span class="p">)</span> <span class="o">*</span> <span class="n">i</span> <span class="o">/</span> <span class="p">(</span><span class="n">steps</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">distances</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">exp</span><span class="p">(</span><span class="n">log_d</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">distances</span>
+</code></pre></div>
+
+<ol start="3">
+<li><strong>合成算法</strong>：
+   - 拉普拉斯金字塔融合
+   - 基于对比度的选择
+   - 深度图引导融合</li>
+</ol>
+<h3 id="34">3.4 手机摄影的景深特性</h3>
+<p>由于手机传感器小、焦距短，天然具有大景深：</p>
+<div class="codehilite"><pre><span></span><code>对比示例（f/1.8，对焦2m）：
+设备          焦距    景深范围
+全画幅+50mm   50mm    1.8-2.3m (0.5m)
+APS-C+35mm    35mm    1.6-2.6m (1.0m)  
+手机主摄      5mm     0.5m-∞  (∞)
+</code></pre></div>
+
+<p>这解释了为什么手机需要计算摄影来实现浅景深效果。</p>
+<h4 id="_26">手机景深的物理极限</h4>
+<ol>
+<li><strong>衰射极限影响</strong>：
+   当光圈过小时，衰射会降低分辨率：
+$$d_{Airy} = 2.44 \cdot \lambda \cdot N$$
+对于绿光（550nm）：</li>
+</ol>
+<ul>
+<li>f/8: Airy盘直径 ≈ 10.7μm</li>
+<li>f/11: Airy盘直径 ≈ 14.7μm</li>
+<li>f/16: Airy盘直径 ≈ 21.4μm</li>
+</ul>
+<p>当Airy盘大于2-3倍像素尺寸时，图像明显软化。</p>
+<ol start="2">
+<li><strong>最佳光圈范围</strong>：
+   手机镜头的最佳光圈通常在：</li>
+</ol>
+<ul>
+<li>主摄：f/2.0 - f/4.0</li>
+<li>超广角：f/2.2 - f/5.6</li>
+<li>长焦：f/2.8 - f/5.6</li>
+</ul>
+<p>超出这个范围，衰射影响大于景深增加的收益。</p>
+<ol start="3">
+<li><strong>等效景深计算</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">equivalent_dof</span><span class="p">(</span><span class="n">phone_params</span><span class="p">,</span> <span class="n">ff_params</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    计算手机相对于全画幅的等效景深</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">crop</span> <span class="o">=</span> <span class="n">phone_params</span><span class="p">[</span><span class="s1">&#39;crop_factor&#39;</span><span class="p">]</span>
+
+    <span class="c1"># 等效光圈</span>
+    <span class="n">ff_aperture</span> <span class="o">=</span> <span class="n">phone_params</span><span class="p">[</span><span class="s1">&#39;f_number&#39;</span><span class="p">]</span> <span class="o">*</span> <span class="n">crop</span>
+
+    <span class="c1"># 等效焦距</span>
+    <span class="n">ff_focal</span> <span class="o">=</span> <span class="n">phone_params</span><span class="p">[</span><span class="s1">&#39;focal&#39;</span><span class="p">]</span> <span class="o">*</span> <span class="n">crop</span>
+
+    <span class="c1"># 景深比例</span>
+    <span class="n">dof_ratio</span> <span class="o">=</span> <span class="p">(</span><span class="n">ff_aperture</span> <span class="o">/</span> <span class="n">ff_params</span><span class="p">[</span><span class="s1">&#39;f_number&#39;</span><span class="p">])</span> <span class="o">*</span> \
+                 <span class="p">(</span><span class="n">ff_params</span><span class="p">[</span><span class="s1">&#39;focal&#39;</span><span class="p">]</span> <span class="o">/</span> <span class="n">ff_focal</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+    <span class="k">return</span> <span class="n">ff_params</span><span class="p">[</span><span class="s1">&#39;dof&#39;</span><span class="p">]</span> <span class="o">*</span> <span class="n">dof_ratio</span>
+</code></pre></div>
+
+<h4 id="_27">手机多摄像头的景深协同</h4>
+<p>现代手机通过多摄像头组合实现更好的景深控制：</p>
+<ol>
+<li><strong>双摄虚化算法</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>主摄(26mm eq) + 长焦(52mm eq)
+     ↓              ↓
+主体识别      背景虚化信息
+     ↓              ↓
+     └─────┬─────┘
+        深度图生成
+           ↓
+      渐进式模糊
+</code></pre></div>
+
+<ol start="2">
+<li>
+<p><strong>三摄系统</strong>：
+   - 超广角：提供大景深参考
+   - 主摄：主体成像
+   - 长焦：自然虚化 + 深度信息</p>
+</li>
+<li>
+<p><strong>融合策略</strong>：</p>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">multi_camera_bokeh</span><span class="p">(</span><span class="n">main_img</span><span class="p">,</span> <span class="n">tele_img</span><span class="p">,</span> <span class="n">depth_map</span><span class="p">):</span>
+    <span class="c1"># 基于深度的模糊半径</span>
+    <span class="n">blur_radius</span> <span class="o">=</span> <span class="n">compute_blur_from_depth</span><span class="p">(</span><span class="n">depth_map</span><span class="p">)</span>
+
+    <span class="c1"># 长焦镜头的自然虚化</span>
+    <span class="n">natural_bokeh</span> <span class="o">=</span> <span class="n">extract_bokeh_from_tele</span><span class="p">(</span><span class="n">tele_img</span><span class="p">)</span>
+
+    <span class="c1"># 加权融合</span>
+    <span class="n">weight_map</span> <span class="o">=</span> <span class="n">compute_weights</span><span class="p">(</span><span class="n">depth_map</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">main_img</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">weight_map</span><span class="p">)</span> <span class="o">+</span> \
+             <span class="n">natural_bokeh</span> <span class="o">*</span> <span class="n">weight_map</span>
+
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+
+<h4 id="_28">景深对手机摄影的实际影响</h4>
+<ol>
+<li>
+<p><strong>优势</strong>：
+   - 街拍无需对焦：超焦距对焦覆盖大部分场景
+   - 风景全清晰：从近到远都在景深范围内
+   - 容错率高：对焦小幅偏差不影响清晰度</p>
+</li>
+<li>
+<p><strong>劣势</strong>：
+   - 人像虚化困难：需要计算摄影辅助
+   - 主体突出不足：背景难以自然模糊
+   - 创作空间受限：难以通过景深表达空间层次</p>
+</li>
+<li>
+<p><strong>应对策略</strong>：
+   - 使用计算虚化：人像模式、大光圈模式
+   - 靠近拍摄：减小物距增加相对景深差异
+   - 选择长焦镜头：2x、3x长焦有更浅的物理景深
+   - 构图技巧：利用前景、中景、远景创造层次</p>
+</li>
+</ol>
+<h2 id="4">4. 专业模式下的手动对焦技巧</h2>
+<h3 id="41-focus-peaking">4.1 峰值对焦（Focus Peaking）</h3>
+<p>峰值对焦通过高亮显示对焦边缘辅助手动对焦：</p>
+<p>算法实现：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 伪代码</span>
+<span class="n">edge_map</span> <span class="o">=</span> <span class="n">sobel_filter</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+<span class="n">threshold</span> <span class="o">=</span> <span class="n">adaptive_threshold</span><span class="p">(</span><span class="n">edge_map</span><span class="p">)</span>
+<span class="n">peaking_mask</span> <span class="o">=</span> <span class="n">edge_map</span> <span class="o">&gt;</span> <span class="n">threshold</span>
+<span class="n">display</span> <span class="o">=</span> <span class="n">overlay</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">peaking_mask</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;red&#39;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>使用技巧</strong>：</p>
+<ul>
+<li>红色峰值：适合大多数场景</li>
+<li>黄色峰值：在暖色调场景中更明显</li>
+<li>蓝色峰值：在冷色调场景中使用</li>
+</ul>
+<h3 id="42">4.2 对焦距离标尺</h3>
+<p>专业模式提供精确的对焦距离控制：</p>
+<div class="codehilite"><pre><span></span><code><span class="n">对焦标尺示例</span><span class="err">：</span>
+<span class="o">[</span><span class="n">∞</span><span class="o">]</span><span class="err">──────</span><span class="o">[</span><span class="n">10m</span><span class="o">]</span><span class="err">──────</span><span class="o">[</span><span class="n">2m</span><span class="o">]</span><span class="err">──────</span><span class="o">[</span><span class="n">1m</span><span class="o">]</span><span class="err">──────</span><span class="o">[</span><span class="n">0.5m</span><span class="o">]</span><span class="err">──────</span><span class="o">[</span><span class="n">MFD</span><span class="o">]</span>
+<span class="w">                         </span><span class="err">↑</span>
+<span class="w">                    </span><span class="n">当前对焦位置</span>
+</code></pre></div>
+
+<p><strong>关键距离点</strong>：</p>
+<ul>
+<li>MFD（最近对焦距离）：通常10-15cm</li>
+<li>0.5m：人像特写</li>
+<li>1-2m：半身人像</li>
+<li>2-5m：全身人像</li>
+<li>10m-∞：风景摄影</li>
+</ul>
+<h3 id="43">4.3 焦点锁定与重构图</h3>
+<p>AF-L（自动对焦锁定）技术：</p>
+<ol>
+<li>半按快门对焦</li>
+<li>保持半按状态锁定焦点</li>
+<li>重新构图</li>
+<li>完全按下快门拍摄</li>
+</ol>
+<p>数学关系（余弦误差）：
+$$\Delta f = f \cdot (1 - \cos\theta)$$
+其中 $\theta$ 为重构图角度。</p>
+<p><strong>Rule of thumb</strong>：重构图角度小于30°时，焦点偏移可忽略。</p>
+<h3 id="44-afc">4.4 连续对焦（AFC）设置</h3>
+<p>连续对焦的预测算法：
+$$p_{t+\Delta t} = p_t + v_t \cdot \Delta t + \frac{1}{2} a_t \cdot \Delta t^2$$
+其中：</p>
+<ul>
+<li>$p_t$：当前焦点位置</li>
+<li>$v_t$：焦点移动速度</li>
+<li>$a_t$：加速度</li>
+</ul>
+<p><strong>场景优化参数</strong>：</p>
+<ul>
+<li>运动摄影：高响应速度，预测权重0.7</li>
+<li>视频拍摄：平滑过渡，预测权重0.3</li>
+<li>微距摄影：关闭连续对焦</li>
+</ul>
+<h2 id="5">5. 计算摄影虚化效果</h2>
+<h3 id="51">5.1 深度图生成</h3>
+<p>手机通过多种方式生成深度图：</p>
+<ol>
+<li>
+<p><strong>双摄视差法</strong>：
+$$d = \frac{f \cdot B}{p}$$
+其中 $B$ 为基线距离，$p$ 为视差</p>
+</li>
+<li>
+<p><strong>结构光/TOF</strong>：
+直接获取深度信息，精度可达毫米级</p>
+</li>
+<li>
+<p><strong>AI深度估计</strong>：
+使用CNN从单张图片推断深度：</p>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>输入图像 → MobileNet → 深度编码器 → 深度解码器 → 深度图
+</code></pre></div>
+
+<h3 id="52">5.2 虚化渲染算法</h3>
+<p>基于深度图的虚化渲染流程：</p>
+<div class="codehilite"><pre><span></span><code>深度图生成 → 前景分割 → 虚化核计算 → 渐进式模糊 → 边缘优化
+     ↓           ↓           ↓            ↓           ↓
+  TOF/双摄    语义分割    景深模型     高斯/散景    抗锯齿
+</code></pre></div>
+
+<p>虚化程度计算：
+$$\sigma(z) = \frac{|z - z_f|}{z_f} \cdot \frac{f^2}{N \cdot c}$$
+其中：</p>
+<ul>
+<li>$z$：像素深度</li>
+<li>$z_f$：焦平面深度</li>
+<li>$\sigma$：模糊核标准差</li>
+</ul>
+<h3 id="53-bokeh">5.3 散景（Bokeh）模拟</h3>
+<p>真实镜头的点扩散函数（PSF）模拟：</p>
+<ol>
+<li>
+<p><strong>圆形光圈</strong>：
+$$PSF_{circle}(r) = \begin{cases} 
+1/(\pi R^2) &amp; r \leq R \\
+0 &amp; r &gt; R 
+\end{cases}$$</p>
+</li>
+<li>
+<p><strong>多边形光圈</strong>（n片光圈叶片）：</p>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>    五边形         七边形         圆形
+      ⬟             ⬢            ●
+   n=5片         n=7片        n→∞
+</code></pre></div>
+
+<ol start="3">
+<li><strong>猫眼效应</strong>（边缘渐晕）：
+$$PSF_{vignette}(r, \theta) = PSF_{base}(r) \cdot (1 - v \cdot \cos^4\theta)$$</li>
+</ol>
+<h3 id="54">5.4 边缘处理与抠图优化</h3>
+<p>精确边缘检测采用Matting技术：
+$$I = \alpha F + (1-\alpha) B$$</p>
+<p>其中：</p>
+<ul>
+<li>$I$：观察到的图像</li>
+<li>$F$：前景</li>
+<li>$B$：背景</li>
+<li>$\alpha$：透明度图</li>
+</ul>
+<p>三分图（Trimap）生成：</p>
+<div class="codehilite"><pre><span></span><code>原图 → 深度图 → 粗分割 → 三分图
+                           ├─ 确定前景(白)
+                           ├─ 确定背景(黑)
+                           └─ 不确定区域(灰)
+</code></pre></div>
+
+<p><strong>边缘优化技巧</strong>：</p>
+<ul>
+<li>引导滤波：保持边缘清晰</li>
+<li>形态学操作：去除毛刺</li>
+<li>CRF后处理：全局优化</li>
+</ul>
+<h3 id="55">5.5 计算虚化的参数调节</h3>
+<p>专业模式中的虚化控制：</p>
+<ol>
+<li>
+<p><strong>光圈模拟值</strong>：f/0.95 - f/16
+   - 实际是调节模糊核大小
+   - 与物理光圈非线性对应</p>
+</li>
+<li>
+<p><strong>焦点选择</strong>：
+   - 点击对焦：单点深度
+   - 区域对焦：平均深度
+   - 人像模式：AI识别主体</p>
+</li>
+<li>
+<p><strong>虚化形状</strong>：
+   - 圆形：自然散景
+   - 心形/星形：创意效果
+   - 旋转散景：运动感</p>
+</li>
+</ol>
+<p><strong>Rule of thumb</strong>：</p>
+<ul>
+<li>人像：f/2.8等效，主体突出</li>
+<li>微距：f/1.4等效，强背景虚化</li>
+<li>产品：f/4等效，适度景深</li>
+</ul>
+<h2 id="6">6. 对焦策略与场景优化</h2>
+<h3 id="61">6.1 不同场景的对焦策略</h3>
+<h4 id="_29">人像摄影</h4>
+<ul>
+<li>优先眼部对焦（Eye AF）</li>
+<li>识别算法：Haar级联 + CNN</li>
+<li>追踪优先级：瞳孔 &gt; 眼睛 &gt; 面部</li>
+</ul>
+<h4 id="_30">运动摄影</h4>
+<ul>
+<li>预测对焦 + 高速连拍</li>
+<li>卡尔曼滤波预测轨迹</li>
+<li>缓冲区预拍摄</li>
+</ul>
+<h4 id="_31">微距摄影</h4>
+<ul>
+<li>对焦包围（Focus Bracketing）</li>
+<li>步进间隔：0.5-2mm</li>
+<li>后期焦点堆叠</li>
+</ul>
+<h4 id="_32">夜景摄影</h4>
+<ul>
+<li>激光辅助对焦</li>
+<li>对比度增强预处理</li>
+<li>手动对焦 + 峰值辅助</li>
+</ul>
+<h3 id="62">6.2 对焦性能优化</h3>
+<p>对焦速度优化策略：</p>
+<ol>
+<li><strong>粗调 + 精调</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>粗调阶段：大步长二分搜索 → 快速接近
+精调阶段：小步长爬山算法 → 精确对焦
+</code></pre></div>
+
+<ol start="2">
+<li>
+<p><strong>并行处理</strong>：
+- PDAF粗定位（5ms）
+- CDAF精细调节（20ms）
+- 总时间 &lt; 30ms</p>
+</li>
+<li>
+<p><strong>缓存策略</strong>：
+- 场景深度图缓存
+- 常用对焦距离记忆
+- 预测模型参数保存</p>
+</li>
+</ol>
+<h3 id="63">6.3 对焦失败的处理</h3>
+<p>常见对焦失败场景及对策：</p>
+<p>| 场景 | 原因 | 解决方案 |</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>原因</th>
+<th>解决方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低对比度</td>
+<td>CDAF失效</td>
+<td>启用辅助对焦灯</td>
+</tr>
+<tr>
+<td>重复纹理</td>
+<td>PDAF混淆</td>
+<td>切换到中心点对焦</td>
+</tr>
+<tr>
+<td>逆光</td>
+<td>眩光干扰</td>
+<td>使用点测光对焦</td>
+</tr>
+<tr>
+<td>玻璃后</td>
+<td>反射干扰</td>
+<td>手动对焦 + 偏振镜</td>
+</tr>
+<tr>
+<td>快速移动</td>
+<td>跟踪失败</td>
+<td>预对焦 + 景深预留</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_33">本章小结</h2>
+<p>本章深入探讨了手机摄影中的对焦系统与景深控制技术：</p>
+<p><strong>核心概念</strong>：</p>
+<ol>
+<li><strong>相位对焦（PDAF）</strong>：通过检测相位差快速对焦，Dual Pixel技术实现100%覆盖</li>
+<li><strong>反差对焦（CDAF）</strong>：通过优化图像对比度实现高精度对焦</li>
+<li><strong>景深公式</strong>：$DOF \approx \frac{2 \cdot N \cdot c \cdot s^2}{f^2}$，理解各参数影响</li>
+<li><strong>超焦距</strong>：$H = \frac{f^2}{N \cdot c} + f$，最大化景深范围</li>
+<li><strong>计算虚化</strong>：通过深度图和算法模拟光学虚化效果</li>
+</ol>
+<p><strong>关键公式汇总</strong>：</p>
+<ul>
+<li>相位差与离焦：$\Delta\phi = k \cdot \Delta z \cdot \frac{f^2}{F \cdot (s - f)}$</li>
+<li>飞行时间测距：$d = \frac{c \cdot \Delta t}{2}$</li>
+<li>虚化程度：$\sigma(z) = \frac{|z - z_f|}{z_f} \cdot \frac{f^2}{N \cdot c}$</li>
+<li>视差与深度：$d = \frac{f \cdot B}{p}$</li>
+</ul>
+<p><strong>实用规则</strong>：</p>
+<ul>
+<li>景深三要素：光圈（正比）、焦距平方（反比）、物距平方（正比）</li>
+<li>重构图30°以内焦点偏移可忽略</li>
+<li>手机传感器小，自然景深大，需计算摄影辅助</li>
+<li>混合对焦系统根据场景自动切换策略</li>
+</ul>
+<h2 id="gotchas">常见陷阱与错误（Gotchas）</h2>
+<h3 id="1">1. 对焦系统误区</h3>
+<p>❌ <strong>错误</strong>：认为手机只有反差对焦
+✅ <strong>正确</strong>：现代手机集成PDAF、CDAF、激光、TOF等多种对焦技术</p>
+<p>❌ <strong>错误</strong>：相位对焦总是比反差对焦快
+✅ <strong>正确</strong>：低光或低对比度场景，CDAF可能更可靠</p>
+<h3 id="2">2. 景深计算陷阱</h3>
+<p>❌ <strong>错误</strong>：直接套用全画幅相机的景深公式
+✅ <strong>正确</strong>：必须使用相应传感器尺寸的弥散圆标准</p>
+<p>❌ <strong>错误</strong>：手机光圈f/1.8等同于单反f/1.8的虚化
+✅ <strong>正确</strong>：需考虑等效焦距，手机f/1.8约等于全画幅f/11的景深</p>
+<h3 id="3_1">3. 手动对焦误区</h3>
+<p>❌ <strong>错误</strong>：峰值对焦显示越多越准确
+✅ <strong>正确</strong>：过度的峰值可能是噪点，需要适当调节灵敏度</p>
+<p>❌ <strong>错误</strong>：对焦后可以随意重构图
+✅ <strong>正确</strong>：大角度重构图会造成焦平面偏移，需要重新对焦</p>
+<h3 id="4_1">4. 计算虚化问题</h3>
+<p>❌ <strong>错误</strong>：计算虚化可以完全替代光学虚化
+✅ <strong>正确</strong>：边缘处理、透明物体、细节保留仍有挑战</p>
+<p>❌ <strong>错误</strong>：虚化程度越大越好
+✅ <strong>正确</strong>：过度虚化会显得不自然，应模拟真实的景深范围</p>
+<h3 id="5_1">5. 对焦速度误解</h3>
+<p>❌ <strong>错误</strong>：对焦速度完全取决于硬件
+✅ <strong>正确</strong>：算法优化、场景预测、缓存策略同样重要</p>
+<h3 id="6_1">6. 调试技巧</h3>
+<p><strong>对焦不准确</strong>：</p>
+<ol>
+<li>检查镜头是否清洁</li>
+<li>确认对焦模式设置（AFS/AFC/MF）</li>
+<li>查看是否启用了微距模式</li>
+<li>验证对焦点选择是否正确</li>
+</ol>
+<p><strong>虚化效果异常</strong>：</p>
+<ol>
+<li>检查深度图质量（可视化查看）</li>
+<li>确认主体边缘检测</li>
+<li>调整虚化强度参数</li>
+<li>检查是否有透明/反射物体干扰</li>
+</ol>
+<p><strong>对焦速度慢</strong>：</p>
+<ol>
+<li>增加环境光照</li>
+<li>选择高对比度对焦点</li>
+<li>使用中心对焦点（通常是十字型）</li>
+<li>预对焦到预期距离</li>
+</ol>
+<p><strong>专业模式对焦技巧</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 调试命令（如有开发者选项）</span>
+adb<span class="w"> </span>shell<span class="w"> </span>setprop<span class="w"> </span>camera.af.debug<span class="w"> </span><span class="m">1</span><span class="w">  </span><span class="c1"># 显示对焦调试信息</span>
+adb<span class="w"> </span>shell<span class="w"> </span>setprop<span class="w"> </span>camera.af.plot<span class="w"> </span><span class="m">1</span><span class="w">   </span><span class="c1"># 显示对焦曲线</span>
+</code></pre></div>
+
+<p>记住：对焦是摄影的基础，掌握对焦原理和技巧是拍出清晰照片的前提。在手机摄影中，虽然自动对焦已经非常智能，但理解其工作原理能帮助我们在特殊场景下做出正确的选择和调整。</p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter2.html" class="nav-link prev">← 第二章：曝光三角——理论与实践</a><a href="chapter4.html" class="nav-link next">第四章：色彩科学与白平衡 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

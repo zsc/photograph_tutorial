@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第六章：构图与拍摄技巧</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <ul class="nav-list"><li class=""><a href="index.html">手机摄影技术教程：从光学原理到专业实践</a></li><li class=""><a href="chapter1.html">第一章：光学与传感器基础</a></li><li class=""><a href="chapter2.html">第二章：曝光三角——理论与实践</a></li><li class=""><a href="chapter3.html">第三章：对焦系统与景深控制</a></li><li class=""><a href="chapter4.html">第四章：色彩科学与白平衡</a></li><li class=""><a href="chapter5.html">第五章：计算摄影与多帧合成</a></li><li class="active"><a href="chapter6.html">第六章：构图与拍摄技巧</a></li><li class=""><a href="CLAUDE.html">Untitled</a></li></ul>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="_1">第六章：构图与拍摄技巧</h1>
+<h2 id="61">6.1 开篇：从数学美学到视觉叙事</h2>
+<p>构图是摄影的灵魂，它决定了观者的视觉路径和情感体验。对于工程师而言，构图不仅是艺术直觉，更是可以量化分析的视觉算法。本章将从几何学、认知心理学和计算机视觉的角度，深入探讨构图原理和高级拍摄技巧，包括移动拍摄、变焦技巧等动态摄影方法。</p>
+<p>我们将学习如何通过数学模型理解视觉平衡，如何利用手机的计算能力实现复杂的拍摄效果，以及如何将电影摄影技术应用到手机摄影中。</p>
+<h2 id="62">6.2 构图的数学基础</h2>
+<h3 id="621">6.2.1 黄金分割与斐波那契螺旋</h3>
+<p>黄金比例 $\phi = \frac{1 + \sqrt{5}}{2} \approx 1.618$ 在视觉艺术中的应用源于其数学特性：</p>
+<p>$$\frac{a+b}{a} = \frac{a}{b} = \phi$$</p>
+<h4 id="_2">黄金分割的视觉实现</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">golden_ratio_grid</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;生成黄金分割网格线&quot;&quot;&quot;</span>
+    <span class="n">phi</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span> <span class="o">/</span> <span class="mi">2</span>
+
+    <span class="c1"># 垂直线</span>
+    <span class="n">x1</span> <span class="o">=</span> <span class="n">width</span> <span class="o">/</span> <span class="n">phi</span>
+    <span class="n">x2</span> <span class="o">=</span> <span class="n">width</span> <span class="o">-</span> <span class="n">x1</span>
+
+    <span class="c1"># 水平线</span>
+    <span class="n">y1</span> <span class="o">=</span> <span class="n">height</span> <span class="o">/</span> <span class="n">phi</span>
+    <span class="n">y2</span> <span class="o">=</span> <span class="n">height</span> <span class="o">-</span> <span class="n">y1</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s1">&#39;vertical&#39;</span><span class="p">:</span> <span class="p">[</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">],</span>
+        <span class="s1">&#39;horizontal&#39;</span><span class="p">:</span> <span class="p">[</span><span class="n">y1</span><span class="p">,</span> <span class="n">y2</span><span class="p">],</span>
+        <span class="s1">&#39;power_points&#39;</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">),</span> <span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">y2</span><span class="p">),</span>
+            <span class="p">(</span><span class="n">x2</span><span class="p">,</span> <span class="n">y1</span><span class="p">),</span> <span class="p">(</span><span class="n">x2</span><span class="p">,</span> <span class="n">y2</span><span class="p">)</span>
+        <span class="p">]</span>
+    <span class="p">}</span>
+</code></pre></div>
+
+<h4 id="_3">斐波那契螺旋构图</h4>
+<p>斐波那契数列：$F_n = F_{n-1} + F_{n-2}$，其比值趋近黄金比例。</p>
+<p>螺旋方程（极坐标）：
+$$r = a \cdot e^{b\theta}$$
+其中 $b = \frac{\ln \phi}{\pi/2}$</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">fibonacci_spiral</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">max_radius</span><span class="p">,</span> <span class="n">num_points</span><span class="o">=</span><span class="mi">1000</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;生成斐波那契螺旋点集&quot;&quot;&quot;</span>
+    <span class="n">phi</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">phi</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+
+    <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">num_points</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">max_radius</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">b</span> <span class="o">*</span> <span class="n">theta</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">b</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
+
+    <span class="n">x</span> <span class="o">=</span> <span class="n">center</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">center</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span>
+</code></pre></div>
+
+<h3 id="622">6.2.2 三分法则的认知基础</h3>
+<p>三分法则将画面均分为九宫格，交叉点成为视觉焦点。其认知心理学基础：</p>
+<ol>
+<li><strong>视觉扫描路径</strong>：眼动研究表明，人眼倾向于F型或Z型扫描</li>
+<li><strong>注意力分配</strong>：交叉点获得25%更多的注意力</li>
+<li><strong>认知负荷</strong>：对称降低认知负荷，但过度对称导致视觉疲劳</li>
+</ol>
+<h4 id="_4">动态三分法</h4>
+<p>考虑主体运动时的三分法调整：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">dynamic_thirds_placement</span><span class="p">(</span><span class="n">subject_velocity</span><span class="p">,</span> <span class="n">frame_rate</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;根据主体运动速度调整三分位置&quot;&quot;&quot;</span>
+    <span class="c1"># 运动方向的空间预留</span>
+    <span class="n">lead_room</span> <span class="o">=</span> <span class="mi">1</span><span class="o">/</span><span class="mi">3</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">subject_velocity</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1</span><span class="o">/</span><span class="mi">6</span>
+
+    <span class="c1"># 反向空间压缩</span>
+    <span class="n">trail_room</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">lead_room</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s1">&#39;lead&#39;</span><span class="p">:</span> <span class="n">lead_room</span><span class="p">,</span>    <span class="c1"># 前进方向空间</span>
+        <span class="s1">&#39;trail&#39;</span><span class="p">:</span> <span class="n">trail_room</span><span class="p">,</span>  <span class="c1"># 身后空间</span>
+        <span class="s1">&#39;vertical&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="o">/</span><span class="mi">3</span>       <span class="c1"># 垂直位置保持</span>
+    <span class="p">}</span>
+</code></pre></div>
+
+<h3 id="623">6.2.3 对称与平衡的量化</h3>
+<h4 id="_5">视觉重量计算</h4>
+<p>每个画面元素的视觉重量由多个因素决定：
+$$W = S \cdot C \cdot P \cdot T$$
+其中：</p>
+<ul>
+<li>$S$：尺寸因子（面积的平方根）</li>
+<li>$C$：对比度因子（与背景的差异）</li>
+<li>$P$：位置因子（距中心的距离）</li>
+<li>$T$：纹理复杂度</li>
+</ul>
+<h4 id="_6">平衡度量化</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">calculate_visual_balance</span><span class="p">(</span><span class="n">image</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;计算图像的视觉平衡度&quot;&quot;&quot;</span>
+    <span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">=</span> <span class="n">w</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">h</span><span class="o">/</span><span class="mi">2</span>
+
+    <span class="c1"># 计算每个象限的视觉重量</span>
+    <span class="n">quadrants</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">image</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="n">cy</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="n">cx</span><span class="p">],</span>      <span class="c1"># 左上</span>
+        <span class="n">image</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="n">cy</span><span class="p">,</span> <span class="n">cx</span><span class="p">:</span><span class="n">w</span><span class="p">],</span>      <span class="c1"># 右上</span>
+        <span class="n">image</span><span class="p">[</span><span class="n">cy</span><span class="p">:</span><span class="n">h</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span><span class="n">cx</span><span class="p">],</span>      <span class="c1"># 左下</span>
+        <span class="n">image</span><span class="p">[</span><span class="n">cy</span><span class="p">:</span><span class="n">h</span><span class="p">,</span> <span class="n">cx</span><span class="p">:</span><span class="n">w</span><span class="p">]</span>       <span class="c1"># 右下</span>
+    <span class="p">]</span>
+
+    <span class="n">weights</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">quadrants</span><span class="p">:</span>
+        <span class="c1"># 亮度权重</span>
+        <span class="n">brightness</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+        <span class="c1"># 对比度权重</span>
+        <span class="n">contrast</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+        <span class="c1"># 边缘密度（纹理）</span>
+        <span class="n">edges</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Canny</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">150</span><span class="p">)</span>
+        <span class="n">texture</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">edges</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">q</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+        <span class="n">weight</span> <span class="o">=</span> <span class="n">brightness</span> <span class="o">*</span> <span class="mf">0.4</span> <span class="o">+</span> <span class="n">contrast</span> <span class="o">*</span> <span class="mf">0.3</span> <span class="o">+</span> <span class="n">texture</span> <span class="o">*</span> <span class="mf">0.3</span>
+        <span class="n">weights</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">weight</span><span class="p">)</span>
+
+    <span class="c1"># 计算平衡指数（0-1，1为完全平衡）</span>
+    <span class="n">balance</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">balance</span><span class="p">,</span> <span class="n">weights</span>
+</code></pre></div>
+
+<h2 id="63">6.3 高级构图技法</h2>
+<h3 id="631">6.3.1 引导线与透视</h3>
+<h4 id="_7">透视变换的数学模型</h4>
+<p>单点透视的投影变换：
+$$\begin{bmatrix} x' \\ y' \\ w' \end{bmatrix} = \begin{bmatrix} 
+f &amp; 0 &amp; c_x \\
+0 &amp; f &amp; c_y \\
+0 &amp; 0 &amp; 1
+\end{bmatrix} \begin{bmatrix} X \\ Y \\ Z \end{bmatrix}$$
+其中 $f$ 为焦距，$(c_x, c_y)$ 为主点。</p>
+<h4 id="_8">引导线检测算法</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">detect_leading_lines</span><span class="p">(</span><span class="n">image</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;检测图像中的引导线&quot;&quot;&quot;</span>
+    <span class="c1"># 边缘检测</span>
+    <span class="n">edges</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Canny</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">150</span><span class="p">)</span>
+
+    <span class="c1"># Hough变换检测直线</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">HoughLinesP</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">180</span><span class="p">,</span> 
+                            <span class="n">threshold</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">minLineLength</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> 
+                            <span class="n">maxLineGap</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+    <span class="c1"># 分析线条方向和汇聚点</span>
+    <span class="n">vanishing_points</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+        <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">y2</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="c1"># 计算延长线交点（灭点）</span>
+        <span class="c1"># ...（计算细节省略）</span>
+
+    <span class="k">return</span> <span class="n">lines</span><span class="p">,</span> <span class="n">vanishing_points</span>
+</code></pre></div>
+
+<h3 id="632">6.3.2 框架构图与层次</h3>
+<h4 id="_9">多层次深度构建</h4>
+<p>通过前景、中景、背景创造深度：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">depth_layer_analysis</span><span class="p">(</span><span class="n">depth_map</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;分析深度层次分布&quot;&quot;&quot;</span>
+    <span class="c1"># 将深度图分为三层</span>
+    <span class="n">max_depth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">depth_map</span><span class="p">)</span>
+
+    <span class="n">foreground</span> <span class="o">=</span> <span class="n">depth_map</span> <span class="o">&lt;</span> <span class="n">max_depth</span> <span class="o">*</span> <span class="mf">0.3</span>
+    <span class="n">midground</span> <span class="o">=</span> <span class="p">(</span><span class="n">depth_map</span> <span class="o">&gt;=</span> <span class="n">max_depth</span> <span class="o">*</span> <span class="mf">0.3</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">depth_map</span> <span class="o">&lt;</span> <span class="n">max_depth</span> <span class="o">*</span> <span class="mf">0.7</span><span class="p">)</span>
+    <span class="n">background</span> <span class="o">=</span> <span class="n">depth_map</span> <span class="o">&gt;=</span> <span class="n">max_depth</span> <span class="o">*</span> <span class="mf">0.7</span>
+
+    <span class="c1"># 计算各层占比</span>
+    <span class="n">composition</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s1">&#39;foreground_ratio&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">foreground</span><span class="p">)</span> <span class="o">/</span> <span class="n">depth_map</span><span class="o">.</span><span class="n">size</span><span class="p">,</span>
+        <span class="s1">&#39;midground_ratio&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">midground</span><span class="p">)</span> <span class="o">/</span> <span class="n">depth_map</span><span class="o">.</span><span class="n">size</span><span class="p">,</span>
+        <span class="s1">&#39;background_ratio&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">background</span><span class="p">)</span> <span class="o">/</span> <span class="n">depth_map</span><span class="o">.</span><span class="n">size</span>
+    <span class="p">}</span>
+
+    <span class="c1"># 理想比例：前景20%，中景50%，背景30%</span>
+    <span class="n">ideal</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">composition</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+
+    <span class="c1"># 计算偏差</span>
+    <span class="n">deviation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">ideal</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">actual</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">composition</span><span class="p">,</span> <span class="n">deviation</span>
+</code></pre></div>
+
+<h3 id="633">6.3.3 负空间与极简主义</h3>
+<p>负空间（留白）的量化分析：
+$$R_{negative} = \frac{A_{empty}}{A_{total}}$$
+理想负空间比例：0.6-0.8（极简风格）</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">analyze_negative_space</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">subject_mask</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;分析负空间分布&quot;&quot;&quot;</span>
+    <span class="n">total_pixels</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">subject_pixels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">subject_mask</span><span class="p">)</span>
+
+    <span class="n">negative_ratio</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="n">subject_pixels</span> <span class="o">/</span> <span class="n">total_pixels</span><span class="p">)</span>
+
+    <span class="c1"># 负空间的分布均匀度</span>
+    <span class="n">negative_mask</span> <span class="o">=</span> <span class="o">~</span><span class="n">subject_mask</span>
+    <span class="n">moments</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">moments</span><span class="p">(</span><span class="n">negative_mask</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="n">moments</span><span class="p">[</span><span class="s1">&#39;m00&#39;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">cx</span> <span class="o">=</span> <span class="n">moments</span><span class="p">[</span><span class="s1">&#39;m10&#39;</span><span class="p">]</span> <span class="o">/</span> <span class="n">moments</span><span class="p">[</span><span class="s1">&#39;m00&#39;</span><span class="p">]</span>
+        <span class="n">cy</span> <span class="o">=</span> <span class="n">moments</span><span class="p">[</span><span class="s1">&#39;m01&#39;</span><span class="p">]</span> <span class="o">/</span> <span class="n">moments</span><span class="p">[</span><span class="s1">&#39;m00&#39;</span><span class="p">]</span>
+
+        <span class="c1"># 计算负空间重心偏移</span>
+        <span class="n">center_offset</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span>
+            <span class="p">(</span><span class="n">cx</span> <span class="o">-</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> 
+            <span class="p">(</span><span class="n">cy</span> <span class="o">-</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span>
+        <span class="p">)</span>
+
+        <span class="n">balance</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">center_offset</span> <span class="o">/</span> <span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">balance</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s1">&#39;ratio&#39;</span><span class="p">:</span> <span class="n">negative_ratio</span><span class="p">,</span>
+        <span class="s1">&#39;balance&#39;</span><span class="p">:</span> <span class="n">balance</span><span class="p">,</span>
+        <span class="s1">&#39;quality&#39;</span><span class="p">:</span> <span class="n">negative_ratio</span> <span class="o">*</span> <span class="n">balance</span>
+    <span class="p">}</span>
+</code></pre></div>
+
+<h2 id="64">6.4 动态拍摄技巧</h2>
+<h3 id="641-dolly-zoom">6.4.1 Dolly Zoom（滑动变焦）效果</h3>
+<p>Dolly Zoom通过同时改变焦距和拍摄距离，保持主体大小不变而改变透视关系。</p>
+<h4 id="_10">数学原理</h4>
+<p>保持主体大小恒定的条件：
+$$\frac{f_1}{d_1} = \frac{f_2}{d_2} = k$$
+其中：</p>
+<ul>
+<li>$f$：焦距</li>
+<li>$d$：拍摄距离</li>
+<li>$k$：常数（主体大小）</li>
+</ul>
+<p>实现算法：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">calculate_dolly_zoom_params</span><span class="p">(</span><span class="n">initial_focal</span><span class="p">,</span> <span class="n">initial_distance</span><span class="p">,</span> 
+                                <span class="n">target_distance</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;计算Dolly Zoom参数&quot;&quot;&quot;</span>
+    <span class="c1"># 保持主体大小不变</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">initial_focal</span> <span class="o">/</span> <span class="n">initial_distance</span>
+    <span class="n">target_focal</span> <span class="o">=</span> <span class="n">k</span> <span class="o">*</span> <span class="n">target_distance</span>
+
+    <span class="c1"># 背景视角变化</span>
+    <span class="n">initial_fov</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arctan</span><span class="p">(</span><span class="n">sensor_width</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">initial_focal</span><span class="p">))</span>
+    <span class="n">target_fov</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arctan</span><span class="p">(</span><span class="n">sensor_width</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">target_focal</span><span class="p">))</span>
+
+    <span class="c1"># 背景放大率</span>
+    <span class="n">background_scale</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tan</span><span class="p">(</span><span class="n">target_fov</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">tan</span><span class="p">(</span><span class="n">initial_fov</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s1">&#39;target_focal&#39;</span><span class="p">:</span> <span class="n">target_focal</span><span class="p">,</span>
+        <span class="s1">&#39;background_scale&#39;</span><span class="p">:</span> <span class="n">background_scale</span><span class="p">,</span>
+        <span class="s1">&#39;fov_change&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">target_fov</span> <span class="o">-</span> <span class="n">initial_fov</span><span class="p">)</span>
+    <span class="p">}</span>
+</code></pre></div>
+
+<h4 id="_11">手机实现技巧</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">dolly_zoom_sequence</span><span class="p">(</span><span class="n">frames</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">zoom_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">)):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;生成Dolly Zoom拍摄序列&quot;&quot;&quot;</span>
+    <span class="n">zoom_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">zoom_range</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">zoom_range</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">frames</span><span class="p">)</span>
+
+    <span class="c1"># 反向移动补偿</span>
+    <span class="n">move_distances</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">zoom</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">zoom_values</span><span class="p">):</span>
+        <span class="c1"># 根据变焦计算移动距离</span>
+        <span class="n">move</span> <span class="o">=</span> <span class="n">initial_distance</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="mi">1</span><span class="o">/</span><span class="n">zoom</span><span class="p">)</span>
+        <span class="n">move_distances</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">move</span><span class="p">)</span>
+
+    <span class="n">instructions</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">frames</span><span class="p">):</span>
+        <span class="n">instructions</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s1">&#39;frame&#39;</span><span class="p">:</span> <span class="n">i</span><span class="p">,</span>
+            <span class="s1">&#39;zoom&#39;</span><span class="p">:</span> <span class="n">zoom_values</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
+            <span class="s1">&#39;move_back&#39;</span><span class="p">:</span> <span class="n">move_distances</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>  <span class="c1"># 厘米</span>
+            <span class="s1">&#39;duration&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="o">/</span><span class="mi">30</span>  <span class="c1"># 秒</span>
+        <span class="p">})</span>
+
+    <span class="k">return</span> <span class="n">instructions</span>
+</code></pre></div>
+
+<h3 id="642-panning">6.4.2 追焦拍摄（Panning）</h3>
+<p>追焦技术通过跟随运动主体，创造动感模糊背景。</p>
+<h4 id="_12">运动补偿算法</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">calculate_panning_parameters</span><span class="p">(</span><span class="n">subject_velocity</span><span class="p">,</span> <span class="n">distance</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;计算追焦参数&quot;&quot;&quot;</span>
+    <span class="c1"># 角速度 = 线速度 / 距离</span>
+    <span class="n">angular_velocity</span> <span class="o">=</span> <span class="n">subject_velocity</span> <span class="o">/</span> <span class="n">distance</span>  <span class="c1"># rad/s</span>
+
+    <span class="c1"># 推荐快门速度（经验公式）</span>
+    <span class="n">shutter_speed</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="n">angular_velocity</span> <span class="o">*</span> <span class="mi">180</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
+
+    <span class="c1"># 模糊量预测</span>
+    <span class="n">blur_pixels</span> <span class="o">=</span> <span class="n">sensor_width</span> <span class="o">*</span> <span class="n">angular_velocity</span> <span class="o">*</span> <span class="n">shutter_speed</span> <span class="o">/</span> <span class="n">fov</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s1">&#39;angular_velocity&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">angular_velocity</span><span class="p">),</span>
+        <span class="s1">&#39;shutter_speed&#39;</span><span class="p">:</span> <span class="n">shutter_speed</span><span class="p">,</span>
+        <span class="s1">&#39;expected_blur&#39;</span><span class="p">:</span> <span class="n">blur_pixels</span>
+    <span class="p">}</span>
+</code></pre></div>
+
+<h4 id="_13">手机陀螺仪辅助追焦</h4>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">gyro_assisted_panning</span><span class="p">(</span><span class="n">gyro_data</span><span class="p">,</span> <span class="n">target_velocity</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;基于陀螺仪的追焦辅助&quot;&quot;&quot;</span>
+    <span class="n">current_angular_vel</span> <span class="o">=</span> <span class="n">gyro_data</span><span class="p">[</span><span class="s1">&#39;angular_velocity&#39;</span><span class="p">]</span>
+
+    <span class="c1"># PID控制器参数</span>
+    <span class="n">Kp</span><span class="p">,</span> <span class="n">Ki</span><span class="p">,</span> <span class="n">Kd</span> <span class="o">=</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.05</span>
+
+    <span class="c1"># 误差计算</span>
+    <span class="n">error</span> <span class="o">=</span> <span class="n">target_velocity</span> <span class="o">-</span> <span class="n">current_angular_vel</span>
+
+    <span class="c1"># PID输出</span>
+    <span class="n">correction</span> <span class="o">=</span> <span class="n">Kp</span> <span class="o">*</span> <span class="n">error</span> <span class="o">+</span> <span class="n">Ki</span> <span class="o">*</span> <span class="n">integral</span> <span class="o">+</span> <span class="n">Kd</span> <span class="o">*</span> <span class="n">derivative</span>
+
+    <span class="c1"># 振动反馈提示</span>
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">error</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">threshold</span><span class="p">:</span>
+        <span class="n">haptic_feedback</span><span class="p">(</span><span class="s1">&#39;on_target&#39;</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">error</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">haptic_feedback</span><span class="p">(</span><span class="s1">&#39;speed_up&#39;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">haptic_feedback</span><span class="p">(</span><span class="s1">&#39;slow_down&#39;</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">correction</span>
+</code></pre></div>
+
+<h3 id="643">6.4.3 延时摄影与超延时</h3>
+<h4 id="_14">间隔计算</h4>
+<p>拍摄间隔与播放时长的关系：
+$$I = \frac{D \cdot F_p}{N}$$
+其中：</p>
+<ul>
+<li>$I$：拍摄间隔（秒）</li>
+<li>$D$：实际时长（秒）</li>
+<li>$F_p$：播放帧率（通常30fps）</li>
+<li>$N$：目标视频帧数</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">timelapse_calculator</span><span class="p">(</span><span class="n">scene_duration_minutes</span><span class="p">,</span> 
+                        <span class="n">video_length_seconds</span><span class="p">,</span> 
+                        <span class="n">fps</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;计算延时摄影参数&quot;&quot;&quot;</span>
+    <span class="n">scene_duration_sec</span> <span class="o">=</span> <span class="n">scene_duration_minutes</span> <span class="o">*</span> <span class="mi">60</span>
+    <span class="n">total_frames</span> <span class="o">=</span> <span class="n">video_length_seconds</span> <span class="o">*</span> <span class="n">fps</span>
+
+    <span class="n">interval</span> <span class="o">=</span> <span class="n">scene_duration_sec</span> <span class="o">/</span> <span class="n">total_frames</span>
+
+    <span class="c1"># 存储需求估算</span>
+    <span class="n">storage_per_frame</span> <span class="o">=</span> <span class="mi">5</span>  <span class="c1"># MB (JPEG)</span>
+    <span class="n">total_storage</span> <span class="o">=</span> <span class="n">total_frames</span> <span class="o">*</span> <span class="n">storage_per_frame</span> <span class="o">/</span> <span class="mi">1024</span>  <span class="c1"># GB</span>
+
+    <span class="c1"># 电池消耗估算</span>
+    <span class="n">battery_drain</span> <span class="o">=</span> <span class="n">total_frames</span> <span class="o">*</span> <span class="mf">0.1</span>  <span class="c1"># %</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s1">&#39;interval_seconds&#39;</span><span class="p">:</span> <span class="n">interval</span><span class="p">,</span>
+        <span class="s1">&#39;total_frames&#39;</span><span class="p">:</span> <span class="n">total_frames</span><span class="p">,</span>
+        <span class="s1">&#39;storage_gb&#39;</span><span class="p">:</span> <span class="n">total_storage</span><span class="p">,</span>
+        <span class="s1">&#39;battery_percentage&#39;</span><span class="p">:</span> <span class="n">battery_drain</span><span class="p">,</span>
+        <span class="s1">&#39;shooting_tips&#39;</span><span class="p">:</span> <span class="n">get_tips_for_interval</span><span class="p">(</span><span class="n">interval</span><span class="p">)</span>
+    <span class="p">}</span>
+
+<span class="k">def</span> <span class="nf">get_tips_for_interval</span><span class="p">(</span><span class="n">interval</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;根据间隔提供拍摄建议&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">interval</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;使用连拍模式，注意存储空间&quot;</span>
+    <span class="k">elif</span> <span class="n">interval</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;锁定曝光和白平衡，使用省电模式&quot;</span>
+    <span class="k">elif</span> <span class="n">interval</span> <span class="o">&lt;</span> <span class="mi">30</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;考虑使用外接电源，开启飞行模式&quot;</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;使用间隔拍摄APP，考虑天气变化&quot;</span>
+</code></pre></div>
+
+<h3 id="644">6.4.4 超级慢动作原理</h3>
+<p>手机超慢动作通过高帧率采集和插帧技术实现。</p>
+<h4 id="_15">插帧算法</h4>
+<p>光流插帧的基本原理：
+$$I_{t} = (1-t) \cdot I_0 + t \cdot I_1 + \Delta_{motion}$$
+其中 $\Delta_{motion}$ 为基于光流的运动补偿。</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">optical_flow_interpolation</span><span class="p">(</span><span class="n">frame1</span><span class="p">,</span> <span class="n">frame2</span><span class="p">,</span> <span class="n">num_intermediate</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;基于光流的帧插值&quot;&quot;&quot;</span>
+    <span class="c1"># 计算前向和后向光流</span>
+    <span class="n">flow_forward</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">calcOpticalFlowFarneback</span><span class="p">(</span>
+        <span class="n">frame1</span><span class="p">,</span> <span class="n">frame2</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="p">)</span>
+    <span class="n">flow_backward</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">calcOpticalFlowFarneback</span><span class="p">(</span>
+        <span class="n">frame2</span><span class="p">,</span> <span class="n">frame1</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="p">)</span>
+
+    <span class="n">interpolated_frames</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">num_intermediate</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">i</span> <span class="o">/</span> <span class="p">(</span><span class="n">num_intermediate</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+        <span class="c1"># 双向光流混合</span>
+        <span class="n">flow_t</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="n">t</span><span class="p">)</span> <span class="o">*</span> <span class="n">flow_forward</span> <span class="o">+</span> <span class="n">t</span> <span class="o">*</span> <span class="n">flow_backward</span>
+
+        <span class="c1"># 生成中间帧</span>
+        <span class="n">intermediate</span> <span class="o">=</span> <span class="n">warp_flow</span><span class="p">(</span><span class="n">frame1</span><span class="p">,</span> <span class="n">flow_t</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span>
+        <span class="n">interpolated_frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">intermediate</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">interpolated_frames</span>
+</code></pre></div>
+
+<h2 id="65">6.5 创意拍摄技法</h2>
+<h3 id="651">6.5.1 多重曝光与图像融合</h3>
+<h4 id="_16">数学模型</h4>
+<p>多重曝光的融合公式：
+$$I_{final} = \sum_{i=1}^{N} w_i \cdot I_i \cdot M_i$$
+其中 $M_i$ 为掩码，$w_i$ 为权重。</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">creative_multiple_exposure</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">blend_mode</span><span class="o">=</span><span class="s1">&#39;screen&#39;</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;创意多重曝光&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">blend_mode</span> <span class="o">==</span> <span class="s1">&#39;screen&#39;</span><span class="p">:</span>
+        <span class="c1"># 滤色混合</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">img</span> <span class="ow">in</span> <span class="n">images</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">result</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">img</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">blend_mode</span> <span class="o">==</span> <span class="s1">&#39;multiply&#39;</span><span class="p">:</span>
+        <span class="c1"># 正片叠底</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">blend_mode</span> <span class="o">==</span> <span class="s1">&#39;average&#39;</span><span class="p">:</span>
+        <span class="c1"># 平均混合</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">blend_mode</span> <span class="o">==</span> <span class="s1">&#39;maximum&#39;</span><span class="p">:</span>
+        <span class="c1"># 最大值混合（星轨效果）</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="652">6.5.2 透视矫正与建筑摄影</h3>
+<h4 id="_17">梯形失真校正</h4>
+<p>透视变换矩阵：
+$$H = \begin{bmatrix}
+h_{11} &amp; h_{12} &amp; h_{13} \\
+h_{21} &amp; h_{22} &amp; h_{23} \\
+h_{31} &amp; h_{32} &amp; 1
+\end{bmatrix}$$</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">perspective_correction</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">tilt_angle</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;建筑摄影透视矫正&quot;&quot;&quot;</span>
+    <span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+
+    <span class="c1"># 根据倾斜角度计算变换</span>
+    <span class="c1"># 垂直线应该保持垂直</span>
+    <span class="n">src_points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">([</span>
+        <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">w</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">h</span><span class="p">],</span> <span class="p">[</span><span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">]</span>
+    <span class="p">])</span>
+
+    <span class="c1"># 梯形校正</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="n">h</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">tan</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">tilt_angle</span><span class="p">))</span>
+    <span class="n">dst_points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">([</span>
+        <span class="p">[</span><span class="n">offset</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">w</span> <span class="o">-</span> <span class="n">offset</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">h</span><span class="p">],</span> <span class="p">[</span><span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">]</span>
+    <span class="p">])</span>
+
+    <span class="c1"># 计算透视变换矩阵</span>
+    <span class="n">M</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">getPerspectiveTransform</span><span class="p">(</span><span class="n">src_points</span><span class="p">,</span> <span class="n">dst_points</span><span class="p">)</span>
+
+    <span class="c1"># 应用变换</span>
+    <span class="n">corrected</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">warpPerspective</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">corrected</span>
+</code></pre></div>
+
+<h3 id="653">6.5.3 光绘摄影技术</h3>
+<p>长曝光光绘的实现：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">light_painting_composite</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mi">200</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;光绘摄影合成&quot;&quot;&quot;</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+        <span class="c1"># 提取亮部（光源轨迹）</span>
+        <span class="n">gray</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_BGR2GRAY</span><span class="p">)</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">mask</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">threshold</span><span class="p">(</span><span class="n">gray</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">THRESH_BINARY</span><span class="p">)</span>
+
+        <span class="c1"># 只更新亮部区域</span>
+        <span class="n">base</span><span class="p">[</span><span class="n">mask</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">mask</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">base</span>
+</code></pre></div>
+
+<h2 id="66">6.6 手机特有的构图辅助</h2>
+<h3 id="661-ai">6.6.1 AI构图建议</h3>
+<p>基于深度学习的构图评分：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span> <span class="nc">CompositionScorer</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_path</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">load_model</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">score_composition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;评估构图质量&quot;&quot;&quot;</span>
+        <span class="n">features</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extract_features</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+
+        <span class="n">scores</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;rule_of_thirds&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_thirds_alignment</span><span class="p">(</span><span class="n">image</span><span class="p">),</span>
+            <span class="s1">&#39;balance&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_balance</span><span class="p">(</span><span class="n">image</span><span class="p">),</span>
+            <span class="s1">&#39;leading_lines&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">detect_lines_score</span><span class="p">(</span><span class="n">image</span><span class="p">),</span>
+            <span class="s1">&#39;golden_ratio&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_golden_ratio</span><span class="p">(</span><span class="n">image</span><span class="p">),</span>
+            <span class="s1">&#39;symmetry&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_symmetry</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+        <span class="p">}</span>
+
+        <span class="c1"># 加权综合评分</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]</span>
+        <span class="n">total_score</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">s</span> <span class="o">*</span> <span class="n">w</span> <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> 
+                         <span class="nb">zip</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">weights</span><span class="p">))</span>
+
+        <span class="c1"># 生成改进建议</span>
+        <span class="n">suggestions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">generate_suggestions</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">total_score</span><span class="p">,</span> <span class="n">suggestions</span>
+
+    <span class="k">def</span> <span class="nf">generate_suggestions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scores</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;生成构图改进建议&quot;&quot;&quot;</span>
+        <span class="n">suggestions</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">if</span> <span class="n">scores</span><span class="p">[</span><span class="s1">&#39;rule_of_thirds&#39;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.6</span><span class="p">:</span>
+            <span class="n">suggestions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;将主体移至三分线交点&quot;</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">scores</span><span class="p">[</span><span class="s1">&#39;balance&#39;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">:</span>
+            <span class="n">suggestions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;调整元素分布以改善平衡&quot;</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">scores</span><span class="p">[</span><span class="s1">&#39;leading_lines&#39;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.4</span><span class="p">:</span>
+            <span class="n">suggestions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;寻找引导线增强深度&quot;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">suggestions</span>
+</code></pre></div>
+
+<h3 id="662">6.6.2 实时网格与水平仪</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">draw_composition_guides</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">guide_type</span><span class="o">=</span><span class="s1">&#39;thirds&#39;</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;绘制构图辅助线&quot;&quot;&quot;</span>
+    <span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">overlay</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">guide_type</span> <span class="o">==</span> <span class="s1">&#39;thirds&#39;</span><span class="p">:</span>
+        <span class="c1"># 三分线</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span> <span class="p">(</span><span class="n">w</span><span class="o">//</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">w</span><span class="o">//</span><span class="mi">3</span><span class="p">,</span> <span class="n">h</span><span class="p">),</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">w</span><span class="o">//</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">w</span><span class="o">//</span><span class="mi">3</span><span class="p">,</span> <span class="n">h</span><span class="p">),</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">h</span><span class="o">//</span><span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="o">//</span><span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">h</span><span class="o">//</span><span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">h</span><span class="o">//</span><span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">guide_type</span> <span class="o">==</span> <span class="s1">&#39;golden&#39;</span><span class="p">:</span>
+        <span class="c1"># 黄金分割线</span>
+        <span class="n">phi</span> <span class="o">=</span> <span class="mf">1.618</span>
+        <span class="n">x1</span><span class="p">,</span> <span class="n">x2</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">w</span><span class="o">/</span><span class="n">phi</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">w</span> <span class="o">-</span> <span class="n">w</span><span class="o">/</span><span class="n">phi</span><span class="p">)</span>
+        <span class="n">y1</span><span class="p">,</span> <span class="n">y2</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span><span class="o">/</span><span class="n">phi</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span> <span class="o">-</span> <span class="n">h</span><span class="o">/</span><span class="n">phi</span><span class="p">)</span>
+
+        <span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span> <span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">h</span><span class="p">),</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">215</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span> <span class="p">(</span><span class="n">x2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">x2</span><span class="p">,</span> <span class="n">h</span><span class="p">),</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">215</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">y1</span><span class="p">),</span> <span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">y1</span><span class="p">),</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">215</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">y2</span><span class="p">),</span> <span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">y2</span><span class="p">),</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">215</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">elif</span> <span class="n">guide_type</span> <span class="o">==</span> <span class="s1">&#39;diagonal&#39;</span><span class="p">:</span>
+        <span class="c1"># 对角线</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">),</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span> <span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">h</span><span class="p">),</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="c1"># 半透明叠加</span>
+    <span class="k">return</span> <span class="n">cv2</span><span class="o">.</span><span class="n">addWeighted</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="n">overlay</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="67">6.7 本章小结</h2>
+<p>构图与拍摄技巧是摄影艺术与技术的完美结合。通过本章学习，我们掌握了：</p>
+<h3 id="_18">核心概念回顾</h3>
+<ol>
+<li>
+<p><strong>构图数学基础</strong>
+   - 黄金比例：$\phi = 1.618$，斐波那契螺旋
+   - 视觉平衡：$W = S \cdot C \cdot P \cdot T$
+   - 三分法则的认知心理学基础</p>
+</li>
+<li>
+<p><strong>高级构图技法</strong>
+   - 引导线与透视：单点透视投影变换
+   - 框架构图：前中后景层次构建
+   - 负空间：理想比例0.6-0.8</p>
+</li>
+<li>
+<p><strong>动态拍摄技巧</strong>
+   - Dolly Zoom：$\frac{f_1}{d_1} = \frac{f_2}{d_2}$
+   - 追焦拍摄：角速度匹配
+   - 延时摄影：$I = \frac{D \cdot F_p}{N}$</p>
+</li>
+</ol>
+<h3 id="_19">关键公式速查</h3>
+<p>| 技术 | 核心公式 | 应用场景 |</p>
+<table>
+<thead>
+<tr>
+<th>技术</th>
+<th>核心公式</th>
+<th>应用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>黄金分割</td>
+<td>$\phi = \frac{1+\sqrt{5}}{2}$</td>
+<td>主体定位</td>
+</tr>
+<tr>
+<td>视觉平衡</td>
+<td>$Balance = 1 - \frac{\sigma}{\mu}$</td>
+<td>构图评估</td>
+</tr>
+<tr>
+<td>Dolly Zoom</td>
+<td>$f \cdot d = constant$</td>
+<td>透视特效</td>
+</tr>
+<tr>
+<td>延时间隔</td>
+<td>$I = \frac{D \cdot F_p}{N}$</td>
+<td>参数计算</td>
+</tr>
+<tr>
+<td>透视变换</td>
+<td>$H \cdot p = p'$</td>
+<td>建筑矫正</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_20">实践建议</h3>
+<ol>
+<li>
+<p><strong>构图检查清单</strong>
+   - [ ] 主体是否在强势点
+   - [ ] 画面是否平衡
+   - [ ] 有无引导线
+   - [ ] 前后景层次
+   - [ ] 负空间利用</p>
+</li>
+<li>
+<p><strong>拍摄技巧要点</strong>
+   - Dolly Zoom需要稳定移动，建议使用稳定器
+   - 追焦快门速度：1/30 - 1/60秒
+   - 延时摄影锁定所有参数
+   - 建筑摄影使用透视矫正</p>
+</li>
+<li>
+<p><strong>手机优化策略</strong>
+   - 开启网格线辅助构图
+   - 使用水平仪避免倾斜
+   - AI构图建议作为参考
+   - 善用多镜头切换改变透视</p>
+</li>
+</ol>
+<p><strong>Rule of thumb</strong>：</p>
+<ul>
+<li>新手从三分法开始</li>
+<li>掌握一种构图后再学下一种</li>
+<li>先构图后按快门</li>
+<li>多拍多练，培养构图直觉</li>
+</ul>
+<h2 id="68">6.8 常见陷阱与错误</h2>
+<h3 id="1">陷阱1：过度依赖构图规则</h3>
+<p><strong>问题</strong>：机械套用三分法，忽略画面内容和情感表达。</p>
+<p><strong>解决</strong>：</p>
+<ul>
+<li>规则是指导而非教条</li>
+<li>根据主题选择合适构图</li>
+<li>有意识地打破规则创造张力</li>
+</ul>
+<h3 id="2">陷阱2：忽视画面边缘</h3>
+<p><strong>问题</strong>：注意力集中在主体，边缘出现干扰元素。</p>
+<p><strong>调试技巧</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">edge_check</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">border_width</span><span class="o">=</span><span class="mi">50</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;检查画面边缘干扰&quot;&quot;&quot;</span>
+    <span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+
+    <span class="c1"># 提取边缘区域</span>
+    <span class="n">edges</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">image</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="n">border_width</span><span class="p">,</span> <span class="p">:],</span>        <span class="c1"># 上</span>
+        <span class="n">image</span><span class="p">[</span><span class="n">h</span><span class="o">-</span><span class="n">border_width</span><span class="p">:</span><span class="n">h</span><span class="p">,</span> <span class="p">:],</span>      <span class="c1"># 下</span>
+        <span class="n">image</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">:</span><span class="n">border_width</span><span class="p">],</span>        <span class="c1"># 左</span>
+        <span class="n">image</span><span class="p">[:,</span> <span class="n">w</span><span class="o">-</span><span class="n">border_width</span><span class="p">:</span><span class="n">w</span><span class="p">]</span>       <span class="c1"># 右</span>
+    <span class="p">]</span>
+
+    <span class="c1"># 检测高对比度元素</span>
+    <span class="k">for</span> <span class="n">edge</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">edge</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">&quot;边缘存在干扰元素&quot;</span>
+
+    <span class="k">return</span> <span class="s2">&quot;边缘清洁&quot;</span>
+</code></pre></div>
+
+<h3 id="3dolly-zoom">陷阱3：Dolly Zoom执行不当</h3>
+<p><strong>问题</strong>：变焦和移动不同步，主体大小变化。</p>
+<p><strong>解决</strong>：</p>
+<ul>
+<li>使用手机APP辅助（标记主体大小）</li>
+<li>先练习纯变焦，再加入移动</li>
+<li>使用三脚架滑轨获得平滑移动</li>
+</ul>
+<h3 id="4">陷阱4：延时摄影闪烁</h3>
+<p><strong>问题</strong>：自动曝光导致亮度跳变。</p>
+<p><strong>预防</strong>：</p>
+<ol>
+<li>锁定所有参数（M模式）</li>
+<li>关闭自动白平衡</li>
+<li>使用手动对焦</li>
+<li>后期去闪烁处理</li>
+</ol>
+<h3 id="5">陷阱5：追焦模糊过度</h3>
+<p><strong>问题</strong>：快门速度过慢，主体也模糊。</p>
+<p><strong>参数优化</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">optimal_panning_shutter</span><span class="p">(</span><span class="n">subject_speed_kmh</span><span class="p">,</span> <span class="n">distance_m</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;计算最佳追焦快门速度&quot;&quot;&quot;</span>
+    <span class="c1"># 转换为米/秒</span>
+    <span class="n">speed_ms</span> <span class="o">=</span> <span class="n">subject_speed_kmh</span> <span class="o">/</span> <span class="mf">3.6</span>
+
+    <span class="c1"># 经验公式</span>
+    <span class="k">if</span> <span class="n">distance_m</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">:</span>
+        <span class="n">shutter</span> <span class="o">=</span> <span class="mi">1</span><span class="o">/</span><span class="mi">60</span>
+    <span class="k">elif</span> <span class="n">distance_m</span> <span class="o">&lt;</span> <span class="mi">30</span><span class="p">:</span>
+        <span class="n">shutter</span> <span class="o">=</span> <span class="mi">1</span><span class="o">/</span><span class="mi">125</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">shutter</span> <span class="o">=</span> <span class="mi">1</span><span class="o">/</span><span class="mi">250</span>
+
+    <span class="c1"># 速度修正</span>
+    <span class="k">if</span> <span class="n">speed_ms</span> <span class="o">&gt;</span> <span class="mi">20</span><span class="p">:</span>  <span class="c1"># 快速运动</span>
+        <span class="n">shutter</span> <span class="o">*=</span> <span class="mi">2</span>
+
+    <span class="k">return</span> <span class="n">shutter</span>
+</code></pre></div>
+
+<h3 id="6">陷阱6：光绘曝光控制</h3>
+<p><strong>问题</strong>：背景过曝或光源轨迹过暗。</p>
+<p><strong>平衡策略</strong>：</p>
+<ul>
+<li>ISO 100-200（降低噪点）</li>
+<li>光圈f/8-f/11（景深适中）</li>
+<li>快门2-30秒（根据光源亮度）</li>
+<li>使用ND滤镜控制曝光</li>
+</ul>
+<h3 id="_21">故障排查流程</h3>
+<div class="codehilite"><pre><span></span><code>构图问题诊断
+├── 主体不突出？
+│   ├── 检查主体位置
+│   ├── 增加前后景深
+│   └── 简化背景
+├── 画面失衡？
+│   ├── 分析视觉重量
+│   ├── 调整元素位置
+│   └── 利用负空间
+├── 缺乏深度？
+│   ├── 寻找引导线
+│   ├── 增加前景元素
+│   └── 利用透视
+└── 动感不足？
+    ├── 预留运动空间
+    ├── 倾斜构图
+    └── 动态模糊
+</code></pre></div>
+
+<p><strong>终极建议</strong>：构图是为内容服务的。技术完美但情感空洞的照片不如技术一般但充满故事的作品。在掌握技术的同时，培养观察力和审美力同样重要。</p>
+<hr />
+<p>通过本章学习，你已经掌握了从数学角度理解构图、运用各种动态拍摄技巧的能力。记住，这些技术都是工具，真正的艺术在于如何运用它们讲述你的视觉故事。</p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter5.html" class="nav-link prev">← 第五章：计算摄影与多帧合成</a><a href="CLAUDE.html" class="nav-link next">Untitled →</a></nav>
+        </main>
+    </div>
+</body>
+</html>
